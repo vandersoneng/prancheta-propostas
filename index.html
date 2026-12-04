@@ -659,6 +659,61 @@
     .auth-card{padding:24px 20px;}
   }
 
+  /* ---- layout novo: topo, menu agrupado, etapas da proposta, barra de baixo, histórico em linhas ---- */
+  .side-group{margin:14px 10px 4px; font-size:10.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint);}
+  .side-group:first-child{margin-top:2px;}
+  .side-tab[hidden]{display:none;}
+  .side-lbl{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .tab-count{margin-left:auto; font-size:11px; font-weight:600; background:var(--paper); color:var(--ink-soft); border-radius:99px; padding:1px 8px; min-width:20px; text-align:center;}
+  .tab-count:empty{display:none;}
+  .side-foot{margin-top:auto; padding-top:10px; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:2px;}
+  .side-foot .side-account{margin-top:0; padding-top:6px; border-top:0;}
+  .steps{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:-8px;}
+  .steps[hidden]{display:none;}
+  .step{display:flex; align-items:center; gap:8px; padding:7px 11px; border-radius:11px; background:var(--paper-raised); border:1px solid var(--line); font-weight:600; font-size:12px; line-height:1.2; color:var(--ink-soft); cursor:pointer; text-align:left;}
+  .step i{font-style:normal; width:20px; height:20px; flex-shrink:0; border-radius:50%; background:var(--paper); display:grid; place-items:center; font-size:11px;}
+  .step.on{border-color:var(--accent); color:var(--ink);}
+  .step.on i{background:var(--accent); color:var(--accent-ink);}
+  .step.done i{background:var(--good); color:#fff;}
+  .foot-top{display:flex; align-items:center; gap:10px;}
+  .foot-total{margin-left:auto; font-size:12px; color:var(--ink-soft);}
+  .foot-total[hidden], .foot-nav[hidden]{display:none;}
+  .foot-total b{font-size:17px; color:var(--ink); margin-left:6px;}
+  .foot-nav{display:flex; gap:8px; justify-content:flex-end; margin-top:6px;}
+  .hchips{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;}
+  .hchip{border:1px solid var(--line-strong); background:var(--paper-raised); border-radius:99px; padding:5px 13px; font-weight:600; font-size:12.5px; color:var(--ink-soft); cursor:pointer;}
+  .hchip b{margin-left:6px; font-weight:700;}
+  .hchip.on{background:var(--ink); color:var(--paper-raised); border-color:var(--ink);}
+  .hist-line{font-size:12px; color:var(--ink-soft); margin-bottom:16px;}
+  .chip{display:inline-flex; align-items:center; padding:1px 8px; border-radius:99px; font-size:11px; font-weight:700; margin-left:8px; vertical-align:middle; letter-spacing:0;}
+  .chip-emitida{background:rgba(43,88,118,.16); color:var(--blue);}
+  .chip-vendida{background:var(--good-bg); color:var(--good);}
+  .chip-cancelada, .chip-vencida{background:var(--danger-bg); color:var(--danger);}
+  .hist-row{display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px 16px; background:var(--paper-raised); border-radius:12px; padding:12px 14px;}
+  .hist-row .hist-actions{margin-top:0; justify-content:flex-end;}
+  @media (min-width:901px){
+    .topbar{padding:12px 22px;}
+    .brand{margin-right:12px;}
+    .mode-switch{margin-right:auto; background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:3px;}
+    .mode-btn{padding:8px 22px; border-radius:9px; font-size:13.5px; font-weight:700;}
+    .mode-btn[aria-pressed="true"]{box-shadow:0 1px 3px rgba(0,0,0,.22);}
+    .side-tabs{width:216px; background:var(--paper-raised); padding:14px 10px;}
+    .side-tab{border-left:0; border-radius:10px; padding:9px 11px; gap:10px;}
+    .side-tab:hover{background:var(--paper);}
+    .side-tab[aria-selected="true"]{background:var(--paper); border-left-color:transparent; color:var(--accent);}
+    .form-panel{padding-bottom:0;}
+    .form-foot{position:sticky; bottom:0; margin:auto -18px 0; padding:10px 18px 12px; background:var(--paper-raised); z-index:5; box-shadow:0 -8px 18px rgba(0,0,0,.05);}
+  }
+  @media (max-width:900px){
+    .side-group{display:none;}
+    .side-foot{display:contents;}
+    .tab-count{display:none;}
+    .steps{margin-bottom:0;}
+    .step{flex:1 1 100%;}
+    .hist-row{grid-template-columns:1fr;}
+    .hist-row .hist-actions{justify-content:flex-start;}
+  }
+
   @media print{
     @page{size:A4; margin:0;}
     .app{height:auto !important; overflow:visible !important;}
@@ -706,13 +761,13 @@
         <span class="brand-sub" id="brand-sub">Propostas &amp; catálogo de cabos</span>
       </div>
     </div>
-    <div class="mode-switch" role="group" aria-label="Tipo de proposta">
-      <button type="button" class="mode-btn mode-btn--projeto" id="btn-mode-projeto" aria-pressed="true">Projeto &amp; Consultoria</button>
-      <button type="button" class="mode-btn mode-btn--cabos" id="btn-mode-cabos" aria-pressed="false">Venda de Cabos</button>
+    <div class="mode-switch" role="group" aria-label="Tipo de proposta: projetos e consultoria, ou venda de cabos">
+      <button type="button" class="mode-btn mode-btn--projeto" id="btn-mode-projeto" aria-pressed="true">Projetos</button>
+      <button type="button" class="mode-btn mode-btn--cabos" id="btn-mode-cabos" aria-pressed="false">Cabos</button>
     </div>
     <button type="button" class="btn btn-pill" id="btn-new"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova proposta</button>
     <button type="button" class="btn btn-pill" id="btn-share" hidden><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-3.9M8.6 13.5l6.8 3.9"/></svg>Compartilhar</button>
-    <button type="button" class="btn btn-primary btn-pill" id="btn-download"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m6 11 6 6 6-6"/><path d="M5 20h14"/></svg>Baixar proposta</button>
+    <button type="button" class="btn btn-primary btn-pill" id="btn-download"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m6 11 6 6 6-6"/><path d="M5 20h14"/></svg>Baixar PDF</button>
   </div>
 
   <div class="backup-bar" id="backup-bar" role="status" hidden>
@@ -722,22 +777,32 @@
   </div>
 
   <div class="workspace">
-    <nav class="side-tabs" role="tablist" aria-label="Seções do formulário">
-      <button type="button" class="side-tab" id="tab-btn-proposta" data-tab="proposta" role="tab" aria-selected="true"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg>Proposta</button>
-      <button type="button" class="side-tab" id="tab-btn-itens" data-tab="itens" role="tab" aria-selected="false"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>Itens</button>
-      <button type="button" class="side-tab" id="tab-btn-condicoes" data-tab="condicoes" role="tab" aria-selected="false"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6a1 1 0 0 1 1 1v1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h1V5a1 1 0 0 1 1-1z"/><path d="m9 13 2 2 4-4"/></svg>Condições</button>
-      <button type="button" class="side-tab" id="tab-btn-catalogo" data-tab="catalogo" role="tab" aria-selected="false"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>Catálogo</button>
-      <button type="button" class="side-tab" id="tab-btn-modelos" data-tab="modelos" role="tab" aria-selected="false"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 17.5 9 5 9-5"/></svg>Modelos</button>
-      <button type="button" class="side-tab" id="tab-btn-historico" data-tab="historico" role="tab" aria-selected="false"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Histórico<span class="tab-badge" id="hist-badge" hidden></span></button>
-      <button type="button" class="side-tab" id="tab-btn-clientes" data-tab="clientes" role="tab" aria-selected="false"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18.5 14.4A5 5 0 0 1 21.5 19v1"/></svg>Clientes</button>
-      <button type="button" class="side-tab" id="tab-btn-lixeira" data-tab="lixeira" role="tab" aria-selected="false"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>Lixeira</button>
-      <button type="button" class="side-tab" id="tab-btn-empresa" data-tab="empresa" role="tab" aria-selected="false"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v18"/><path d="M14 9h5a1 1 0 0 1 1 1v12"/><path d="M8 6h.01M8 10h.01M8 14h.01M8 18h.01"/></svg>Empresa</button>
-      <div class="side-account">
+    <nav class="side-tabs" role="tablist" aria-label="Menu principal">
+      <div class="side-group">Trabalho</div>
+      <button type="button" class="side-tab" id="tab-btn-proposta" data-tab="proposta" role="tab" aria-selected="true"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg><span class="side-lbl">Proposta</span></button>
+      <button type="button" class="side-tab" id="tab-btn-historico" data-tab="historico" role="tab" aria-selected="false"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span class="side-lbl">Histórico</span><span class="tab-badge" id="hist-badge" hidden></span></button>
+      <button type="button" class="side-tab" id="tab-btn-clientes" data-tab="clientes" role="tab" aria-selected="false"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18.5 14.4A5 5 0 0 1 21.5 19v1"/></svg><span class="side-lbl">Clientes</span><span class="tab-count" id="cli-count"></span></button>
+      <div class="side-group">Cadastros</div>
+      <button type="button" class="side-tab" id="tab-btn-catalogo" data-tab="catalogo" role="tab" aria-selected="false"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span class="side-lbl">Catálogo de cabos</span></button>
+      <button type="button" class="side-tab" id="tab-btn-modelos" data-tab="modelos" role="tab" aria-selected="false"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 17.5 9 5 9-5"/></svg><span class="side-lbl">Modelos de serviço</span></button>
+      <button type="button" class="side-tab side-tab--sub" hidden id="tab-btn-itens" data-tab="itens" role="tab" aria-selected="false"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>Itens</button>
+      <button type="button" class="side-tab side-tab--sub" hidden id="tab-btn-condicoes" data-tab="condicoes" role="tab" aria-selected="false"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6a1 1 0 0 1 1 1v1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h1V5a1 1 0 0 1 1-1z"/><path d="m9 13 2 2 4-4"/></svg>Condições</button>
+      <button type="button" class="side-tab side-tab--sub" hidden id="tab-btn-lixeira" data-tab="lixeira" role="tab" aria-selected="false"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>Lixeira</button>
+      <div class="side-foot">
+        <button type="button" class="side-tab" id="tab-btn-empresa" data-tab="empresa" role="tab" aria-selected="false"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v18"/><path d="M14 9h5a1 1 0 0 1 1 1v12"/><path d="M8 6h.01M8 10h.01M8 14h.01M8 18h.01"/></svg><span class="side-lbl">Empresa e ajustes</span></button>
+        <div class="side-account">
         <div class="side-user" id="side-user"></div>
         <button type="button" class="side-logout" id="btn-sign-out" title="Sair da conta neste dispositivo"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>Sair</button>
       </div>
+      </div>
     </nav>
     <aside class="form-panel">
+
+      <div class="steps" id="steps" role="tablist" aria-label="Etapas da proposta" hidden>
+        <button type="button" class="step" data-step="proposta" role="tab"><i>1</i><span id="step-lbl-0">Cliente e obra</span></button>
+        <button type="button" class="step" data-step="itens" role="tab"><i>2</i><span id="step-lbl-1">Serviços e valor</span></button>
+        <button type="button" class="step" data-step="condicoes" role="tab"><i>3</i><span id="step-lbl-2">Prazo, pagamento e cláusulas</span></button>
+      </div>
 
       <div class="field-group" data-panel="proposta">
         <legend>Proposta</legend>
@@ -1016,7 +1081,7 @@
       </div>
 
       <div class="field-group" data-panel="lixeira">
-        <legend><span>Lixeira <span id="trash-count"></span></span> <button type="button" class="btn-ghost btn-sm" id="btn-trash-empty">Esvaziar lixeira</button></legend>
+        <legend><span><button type="button" class="btn-ghost btn-sm" id="btn-trash-back" title="Voltar para Empresa e ajustes">← Empresa e ajustes</button> Lixeira <span id="trash-count"></span></span> <button type="button" class="btn-ghost btn-sm" id="btn-trash-empty">Esvaziar lixeira</button></legend>
         <div class="hint" style="line-height:1.5;">Tudo que é excluído do programa vem para cá e fica guardado até você excluir de vez. "Restaurar" devolve o item ao lugar de onde saiu.</div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <input id="trash-search" type="search" placeholder="Buscar na lixeira…" aria-label="Buscar na lixeira" style="flex:1 1 220px; padding:8px 10px; border:1px solid var(--line-strong); border-radius:6px; background:var(--paper); color:var(--ink);">
@@ -1026,7 +1091,7 @@
       </div>
 
       <div class="field-group" data-panel="clientes">
-        <legend>Clientes de <span id="clients-legend-name">projetos</span> <button type="button" class="add-row-btn" id="btn-add-client">+ cliente</button></legend>
+        <legend><span>Clientes de <span id="clients-legend-name">projetos</span></span> <button type="button" class="add-row-btn" id="btn-add-client">+ cliente</button></legend>
         <div class="hint">Lista só dos clientes de <span id="clients-legend-name2">projetos</span>; os clientes de <span id="clients-other-name">cabos</span> ficam na outra lista (troque o tipo no topo). Um cliente que compra os dois tipos aparece nas duas listas, cada uma com as próprias propostas. O cliente entra aqui sozinho quando uma proposta é emitida e seus dados preenchem as próximas propostas. Clientes nunca são excluídos: só arquivados, com o motivo registrado.</div>
         <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
           <input id="clients-search" type="search" placeholder="Buscar por nome, CNPJ/CPF, contato ou telefone…" aria-label="Buscar cliente" style="flex:1 1 260px; padding:8px 10px; border:1px solid var(--line-strong); border-radius:6px; background:var(--paper); color:var(--ink);">
@@ -1136,9 +1201,22 @@
         </div>
       </div>
 
+      <div class="field-group" data-panel="empresa">
+        <legend>Lixeira</legend>
+        <div class="hint" style="line-height:1.5;">Tudo que é excluído do programa fica guardado na Lixeira até você excluir de vez. Lá dá para restaurar propostas, clientes, produtos e modelos.</div>
+        <button type="button" class="btn btn-sm" id="btn-open-trash" style="align-self:flex-start;">Abrir a Lixeira</button>
+      </div>
+
       <div class="form-foot">
-        <div class="save-hint" id="sync-status"><span class="save-dot"></span><span id="sync-text">Verificando sincronização…</span></div>
+        <div class="foot-top">
+          <div class="save-hint" id="sync-status"><span class="save-dot"></span><span id="sync-text">Verificando sincronização…</span></div>
+          <div class="foot-total" id="foot-total" hidden>Total <b id="foot-total-val"></b></div>
+        </div>
         <div class="form-foot-doc" id="form-foot-summary"></div>
+        <div class="foot-nav" id="foot-nav" hidden>
+          <button type="button" class="btn btn-sm" id="foot-back">Voltar</button>
+          <button type="button" class="btn btn-sm btn-primary" id="foot-next">Próxima</button>
+        </div>
       </div>
     </aside>
 
@@ -2114,6 +2192,7 @@
     if(!box) return;
     var q = normText(clientsQuery);
     var showArch = clientsShowArchived;
+    updateHistBadge();
     var lg = document.getElementById("clients-legend-name"); if(lg) lg.textContent = clientKindLabel(state.mode);
     var lg2 = document.getElementById("clients-legend-name2"); if(lg2) lg2.textContent = clientKindLabel(state.mode);
     var outro = document.getElementById("clients-other-name"); if(outro) outro.textContent = clientKindLabel(state.mode === "cabos" ? "projeto" : "cabos");
@@ -3596,11 +3675,39 @@
     var c = state.drafts.projeto && state.drafts.projeto.conditions;
     return !!(c && ((c.pagamento||"").trim() || (c.prazo||"").trim() || (c.garantia||"").trim()));
   }
+  // Proposta, Itens e Condições são três etapas da mesma proposta; a Lixeira fica dentro de Empresa e ajustes.
+  var STEP_TABS = ["proposta", "itens", "condicoes"];
+  function stepLabels(){
+    return state.mode === "cabos" ? ["Cliente", "Itens e valor", "Entrega, pagamento e impostos"] : ["Cliente e obra", "Serviços e valor", "Prazo, pagamento e cláusulas"];
+  }
+  function updateStepper(){
+    var idx = STEP_TABS.indexOf(activeTab), labels = stepLabels();
+    var steps = document.getElementById("steps"), nav = document.getElementById("foot-nav"), tot = document.getElementById("foot-total");
+    if(!steps) return;
+    steps.hidden = idx < 0;
+    var sum = document.getElementById("form-foot-summary"); if(sum) sum.hidden = idx < 0;   // o resumo é da proposta aberta: só faz sentido nas etapas dela
+    if(nav) nav.hidden = idx < 0;
+    if(tot) tot.hidden = idx < 0;
+    labels.forEach(function(t, i){ var el = document.getElementById("step-lbl-"+i); if(el) el.textContent = t; });
+    steps.querySelectorAll(".step").forEach(function(b, i){
+      b.classList.toggle("on", i === idx);
+      b.classList.toggle("done", idx >= 0 && i < idx);
+      b.setAttribute("aria-selected", i === idx ? "true" : "false");
+      var num = b.querySelector("i"); if(num) num.textContent = (idx >= 0 && i < idx) ? "✓" : String(i + 1);
+    });
+    if(idx >= 0){
+      var back = document.getElementById("foot-back"), next = document.getElementById("foot-next");
+      if(back) back.hidden = idx === 0;
+      if(next) next.textContent = idx < 2 ? "Próxima: "+labels[idx + 1]+" →" : "Baixar PDF";
+    }
+  }
   function setActiveTab(tab){
     activeTab = tab;
+    var railTab = STEP_TABS.indexOf(tab) >= 0 ? "proposta" : (tab === "lixeira" ? "empresa" : tab);
     document.querySelectorAll(".side-tab").forEach(function(btn){
-      btn.setAttribute("aria-selected", btn.getAttribute("data-tab")===tab ? "true":"false");
+      btn.setAttribute("aria-selected", btn.getAttribute("data-tab")===railTab ? "true":"false");
     });
+    updateStepper();
     applyTabVisibility();
     if(tab === "modelos") updateLibHeadVar();
     if(typeof growTextareas === "function"){ growTextareas(); setTimeout(growTextareas, 280); } // de novo após a animação de largura do painel
@@ -3633,6 +3740,18 @@
     document.querySelectorAll(".side-tab").forEach(function(btn){
       btn.addEventListener("click", function(){ setActiveTab(btn.getAttribute("data-tab")); setMobileView(false); });
     });
+    document.querySelectorAll("#steps .step").forEach(function(b){
+      b.addEventListener("click", function(){ setActiveTab(b.getAttribute("data-step")); });
+    });
+    document.getElementById("foot-back").addEventListener("click", function(){
+      var i = STEP_TABS.indexOf(activeTab); if(i > 0) setActiveTab(STEP_TABS[i - 1]);
+    });
+    document.getElementById("foot-next").addEventListener("click", function(){
+      var i = STEP_TABS.indexOf(activeTab);
+      if(i >= 0 && i < STEP_TABS.length - 1) setActiveTab(STEP_TABS[i + 1]); else document.getElementById("btn-download").click();
+    });
+    document.getElementById("btn-open-trash").addEventListener("click", function(){ setActiveTab("lixeira"); });
+    document.getElementById("btn-trash-back").addEventListener("click", function(){ setActiveTab("empresa"); });
     document.getElementById("pv-in").addEventListener("click", function(){ setPreviewZoom(pvIdx+1); });
     document.getElementById("pv-out").addEventListener("click", function(){ setPreviewZoom(pvIdx-1); });
     document.getElementById("pv-fit").addEventListener("click", function(){ setPreviewZoom(0); });
@@ -4060,6 +4179,9 @@
     document.getElementById("lbl-client-contact").textContent = isProj ? "Aos cuidados de" : "Contato";
     document.getElementById("lbl-items-legend").textContent = isProj ? "Outros itens (ex.: ART, visitas)" : "Itens";
     document.getElementById("tab-btn-modelos").style.display = isProj ? "" : "none";
+    document.getElementById("tab-btn-catalogo").style.display = isProj ? "none" : "";
+    if(isProj && activeTab === "catalogo") setActiveTab("proposta");
+    updateStepper();
     document.getElementById("wrap-cond-obs").style.display = isProj ? "none" : "";
     document.getElementById("legacy-cond-hint").style.display = (isProj && hasLegacyConditions()) ? "" : "none";
     if(!isProj && activeTab === "modelos") setActiveTab("proposta");
@@ -5761,8 +5883,9 @@
     var actions = primary + mb("hist-open", "Abrir") +
       '<details class="hist-more"><summary class="btn-ghost btn-sm" aria-label="Mais ações" title="Mais ações">⋯</summary><div class="hist-menu">'+menu+'</div></details>';
     var reasonEntry = !opts.archived ? lastArchiveReason(h) : null;
-    var expiredBadge = (h.status==="emitida" && isProposalExpired(h.draft))
-      ? ' <span style="color:var(--danger); font-weight:700;">· Vencida</span>' : '';
+    var expiredNow = h.status==="emitida" && isProposalExpired(h.draft);
+    var expiredBadge = "";
+    var statusChip = '<span class="chip chip-'+(expiredNow ? 'vencida' : h.status)+'">'+(expiredNow ? "Vencida" : escapeHtml(statusLabel))+'</span>';
     var mg = calcMargin(h.draft, h.mode);
     var mgLine = (mg && mg.known) ? '<div style="font-size:11.5px; margin-top:3px; color:'+(mg.low ? 'var(--danger)' : 'var(--ink-soft)')+';">Margem '+(mg.pct == null ? '—' : fmtNum(mg.pct, 1)+'%')+' · '+fmtBRL(mg.margin)+(mg.low ? ' (abaixo da meta)' : '')+'</div>' : '';
     var lostLine = (h.status === "cancelada" && (h.lostReason || h.lostNote))
@@ -5772,10 +5895,10 @@
       ? '<details style="margin-top:4px;"><summary class="hint" style="cursor:pointer;">Anotações ('+logs.length+') · última em '+dateBR(logs[logs.length-1].at)+'</summary>' +
         logs.slice().reverse().map(function(l){ return '<div class="cli-sub">'+dateBR(l.at)+' — '+escapeHtml(l.text)+'</div>'; }).join('') + '</details>' : '';
     return (
-      '<div class="item-card" data-hid="'+h.id+'">' +
-        '<div class="field"><label>'+escapeHtml(h.number)+'</label>' +
+      '<div class="item-card hist-row" data-hid="'+h.id+'">' +
+        '<div class="field"><label>'+escapeHtml(h.number)+statusChip+'</label>' +
           '<div style="font-size:12px; color:var(--ink-soft);">'+escapeHtml(h.draft.client.name||"Sem cliente")+'</div>' +
-          '<div style="font-size:11.5px; color:var(--ink-faint); margin-top:2px;">'+modeLabel+(opts.archived?" · "+statusLabel:"")+' · '+dateBR(h.savedAt)+' · '+fmtBRL(totals.total)+expiredBadge+'</div>' +
+          '<div style="font-size:11.5px; color:var(--ink-faint); margin-top:2px;">'+modeLabel+' · '+dateBR(h.savedAt)+' · '+fmtBRL(totals.total)+expiredBadge+'</div>' +
           (h.mode==="projeto" && ((Number(h.draft.revision)||0) > 0 || (h.revisionLog && h.revisionLog.length))
             ? '<div style="font-size:11px; color:var(--ink-faint); margin-top:2px;">Revisão '+revLabel(h.draft)+(h.revisionLog && h.revisionLog.length ? ' · '+h.revisionLog.length+' versão(ões) anterior(es) guardada(s)' : '')+'</div>' : '') +
           followUpLineHtml(h) + lostLine + mgLine + ((h.status === "vendida" && h.mode === "projeto") ? trackCardLine(h) : "") +
@@ -5791,6 +5914,7 @@
   var HISTORY_COLLAPSE_KEY = "prancheta-history-collapsed";
   var historyCollapsed = { emitida:false, vendida:false, cancelada:false, arquivada:true };
   var historyShowCount = { emitida:10, vendida:10, cancelada:10, arquivada:10 };
+  var historyChip = "all";   // filtro por situação (só interface): all, emitida, vendida, cancelada ou arquivada
   var historySearchQuery = "";
   function loadHistoryCollapseState(){
     try{
@@ -5866,6 +5990,11 @@
     });
   }
   function updateHistBadge(){
+    var cc = document.getElementById("cli-count");
+    if(cc){
+      var nc = state.clients.filter(function(c){ return c.kind === state.mode && !c.archived; }).length;
+      cc.textContent = nc ? String(nc) : "";
+    }
     var el = document.getElementById("hist-badge");
     if(!el) return;
     var n = pendingFollowUps(state.proposalHistory).length;
@@ -5971,7 +6100,7 @@
   // busca deve ficar escondido atrás de um clique extra.
   function renderSection(sectionKey, title, filtered, cardOpts, emptyText){
     var searching = historyFiltering();
-    var collapsed = searching ? false : !!historyCollapsed[sectionKey];
+    var collapsed = (searching || historyChip === sectionKey) ? false : !!historyCollapsed[sectionKey];
     var shown = searching ? filtered.length : (historyShowCount[sectionKey] || 10);
     var visible = filtered.slice(0, shown);
     var remaining = filtered.length - visible.length;
@@ -6006,18 +6135,6 @@
     return renderSection("arquivada", "Arquivadas", filtered, { archived:true }, historyFiltering() ? "Nenhum resultado para essa busca." : "Nenhuma proposta arquivada. Propostas arquivadas nunca são excluídas — só somem da lista principal.");
   }
 
-  function historyStatCard(icon, label, value, sub, colorVar){
-    return (
-      '<div style="border:1px solid var(--line); border-radius:10px; padding:12px;">' +
-        '<div style="display:flex; align-items:center; gap:6px; color:'+colorVar+'; margin-bottom:8px;">' +
-          icon +
-          '<span style="font-size:10.5px; font-weight:600; text-transform:uppercase; letter-spacing:.03em;">'+label+'</span>' +
-        '</div>' +
-        '<div style="font-size:21px; font-weight:700; color:var(--ink);">'+value+'</div>' +
-        '<div style="font-size:10.5px; color:var(--ink-faint); margin-top:2px;">'+sub+'</div>' +
-      '</div>'
-    );
-  }
   function historyStatsRow(list){
     // Emitidas/Vendidas/Canceladas contam o total histórico (arquivada ou não) — arquivar
     // só tira da lista ativa, não apaga o que de fato aconteceu com a proposta.
@@ -6035,17 +6152,17 @@
     var arquivadasSub = archParts.length ? archParts.join(" · ") : "fora da lista principal";
     var emitidasVencidas = emitidas.filter(function(h){ return isProposalExpired(h.draft); }).length;
     var emitidasSub = emitidasVencidas ? emitidasVencidas+(emitidasVencidas>1?" vencidas":" vencida") : "aguardando";
-    var icoFile = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>';
-    var icoCheck = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>';
-    var icoX = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9.5 9.5 5 5m0-5-5 5"/></svg>';
-    var icoArchive = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/></svg>';
+    var chip = function(key, label, n, title){ return '<button type="button" class="hchip'+(historyChip === key ? ' on' : '')+'" data-chip="'+key+'" title="'+title+'" aria-pressed="'+(historyChip === key)+'">'+label+'<b>'+n+'</b></button>'; };
+    var ativas = list.filter(function(h){ return !h.archived; }).length;
     return (
-      '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px,1fr)); gap:10px; margin-bottom:20px;">' +
-        historyStatCard(icoFile, "Emitidas", emitidas.length, emitidasSub, emitidasVencidas ? "var(--danger)" : "var(--blue)") +
-        historyStatCard(icoCheck, "Vendidas", vendidas.length, vendidas.length ? fmtBRL(vendidoTotal)+" em vendas" : "nenhuma venda ainda", "var(--good)") +
-        historyStatCard(icoX, "Canceladas", canceladas.length, state.mode==="cabos" ? "sem efeito no estoque" : "sem efeito", "var(--danger)") +
-        historyStatCard(icoArchive, "Arquivadas", arquivadas.length, arquivadasSub, "var(--ink-faint)") +
-      '</div>'
+      '<div class="hchips" role="group" aria-label="Filtrar por situação">' +
+        chip("all", "Todas", ativas, "Todas as propostas, menos as arquivadas") +
+        chip("emitida", "Emitidas", emitidas.length, emitidasSub) +
+        chip("vendida", "Vendidas", vendidas.length, vendidas.length ? fmtBRL(vendidoTotal)+" em vendas" : "nenhuma venda ainda") +
+        chip("cancelada", "Canceladas", canceladas.length, "sem efeito"+(state.mode==="cabos" ? " no estoque" : "")) +
+        chip("arquivada", "Arquivadas", arquivadas.length, arquivadasSub) +
+      '</div>' +
+      '<div class="hist-line">'+(vendidas.length ? '<b>'+fmtBRL(vendidoTotal)+'</b> em vendas' : 'Nenhuma venda registrada ainda')+(emitidasVencidas ? ' · <span style="color:var(--danger); font-weight:600;">'+emitidasVencidas+(emitidasVencidas>1?' emitidas vencidas':' emitida vencida')+'</span>' : '')+'</div>'
     );
   }
   function renderHistoryList(){
@@ -6074,10 +6191,10 @@
       historyAlertsHtml(list) +
       historyStatsRow(list) +
       historyInsightsHtml(list) +
-      historySection(list, "emitida", "Emitidas", "Nenhuma proposta emitida pendente.") +
-      historySection(list, "vendida", "Vendidas", "Nenhuma venda registrada ainda.") +
-      historySection(list, "cancelada", "Canceladas", "Nenhuma proposta cancelada.") +
-      archivedSection(list);
+      ((historyChip === "all" || historyChip === "emitida") ? historySection(list, "emitida", "Emitidas", "Nenhuma proposta emitida pendente.") : "") +
+      ((historyChip === "all" || historyChip === "vendida") ? historySection(list, "vendida", "Vendidas", "Nenhuma venda registrada ainda.") : "") +
+      ((historyChip === "all" || historyChip === "cancelada") ? historySection(list, "cancelada", "Canceladas", "Nenhuma proposta cancelada.") : "") +
+      ((historyChip === "all" || historyChip === "arquivada") ? archivedSection(list) : "");
   }
 
   function draftHasContent(dr){
@@ -6502,6 +6619,7 @@
     });
     container.addEventListener("click", function(e){
       var btn;
+      if((btn = e.target.closest(".hchip"))){ historyChip = btn.getAttribute("data-chip") || "all"; return renderHistoryList(); }
       if((btn = e.target.closest(".hist-open"))) return openHistoryEntry(btn.getAttribute("data-hid"));
       if((btn = e.target.closest(".hist-duplicate"))) return duplicateFromHistory(btn.getAttribute("data-hid"));
       var menuDet = e.target.closest(".hist-menu") && e.target.closest("details.hist-more");
@@ -7040,6 +7158,7 @@
       sheet.innerHTML = pagesSvgHtml(lay, dr);
       var fs0 = document.getElementById("form-foot-summary");
       if(fs0) fs0.textContent = docSummaryText(lay, dr);
+      var ftv = document.getElementById("foot-total-val"); if(ftv) ftv.textContent = fmtBRL(calcTotals(dr).total);
       if(mode === "projeto") refreshProjetoLive(); else refreshCondSummaries();
       return;
     }catch(e){
