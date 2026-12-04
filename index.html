@@ -476,6 +476,14 @@
 
   .hist-alert{border:1px solid var(--danger); background:var(--danger-bg); border-radius:10px; padding:10px 12px; margin-bottom:14px; color:var(--ink); display:flex; flex-direction:column; gap:2px;}
   .hist-alert-t{font-weight:700; font-size:12.5px; color:var(--danger);}
+  .hist-actions{display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:8px;}
+  .hist-more{position:relative;}
+  .hist-more > summary{list-style:none; cursor:pointer; user-select:none; border:1px solid var(--line); border-radius:8px; min-width:34px; text-align:center; font-weight:700; line-height:1.4;}
+  .hist-more > summary::-webkit-details-marker{display:none;}
+  .hist-more[open] > summary{background:var(--line);}
+  .hist-menu{position:absolute; right:0; top:calc(100% + 4px); z-index:30; min-width:190px; display:flex; flex-direction:column; gap:2px; padding:6px; background:var(--paper-raised); border:1px solid var(--line); border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.18);}
+  .hist-menu button{text-align:left; width:100%; border:0; justify-content:flex-start;}
+  .hist-menu button:hover{background:var(--line);}
   .hist-insights{font-size:12.5px; color:var(--ink-soft); line-height:1.6; border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:-8px 0 18px;}
   .hist-filters{display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;}
   .hist-filters .field{flex:1 1 112px; min-width:100px;}
@@ -1018,8 +1026,8 @@
       </div>
 
       <div class="field-group" data-panel="clientes">
-        <legend>Clientes <button type="button" class="add-row-btn" id="btn-add-client">+ cliente</button></legend>
-        <div class="hint">Cadastro único, usado nos dois tipos de proposta. O cliente entra aqui sozinho quando uma proposta é emitida e seus dados preenchem as próximas propostas. Clientes nunca são excluídos: só arquivados, com o motivo registrado.</div>
+        <legend>Clientes de <span id="clients-legend-name">projetos</span> <button type="button" class="add-row-btn" id="btn-add-client">+ cliente</button></legend>
+        <div class="hint">Lista só dos clientes de <span id="clients-legend-name2">projetos</span>; os clientes de <span id="clients-other-name">cabos</span> ficam na outra lista (troque o tipo no topo). Um cliente que compra os dois tipos aparece nas duas listas, cada uma com as próprias propostas. O cliente entra aqui sozinho quando uma proposta é emitida e seus dados preenchem as próximas propostas. Clientes nunca são excluídos: só arquivados, com o motivo registrado.</div>
         <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
           <input id="clients-search" type="search" placeholder="Buscar por nome, CNPJ/CPF, contato ou telefone…" aria-label="Buscar cliente" style="flex:1 1 260px; padding:8px 10px; border:1px solid var(--line-strong); border-radius:6px; background:var(--paper); color:var(--ink);">
           <label class="checkbox-field"><input type="checkbox" id="clients-arch"> Mostrar arquivados</label>
@@ -1207,9 +1215,11 @@
   function emptyConditions(){
     return { pagamento:"", prazo:"", garantia:"", obs:"" };
   }
-  function defaultTax(mode){
-    return mode==="projeto" ? { label:"ISS", percent:5 } : { label:"ICMS", percent:18 };
+  // Imposto padrão de uma proposta nova: projetos levam ISS 5%; cabos não levam imposto (o botão "+ imposto" continua disponível).
+  function defaultTaxes(mode){
+    return mode === "projeto" ? [ { label:"ISS", percent:5 } ] : [];
   }
+  function defaultTax(mode){ return defaultTaxes(mode)[0]; }
 
   function demoProjetoDraft(seq){
     var year = new Date().getFullYear();
@@ -1242,7 +1252,7 @@
       ],
       discount:{ type:"percent", value:0 },
       taxIncluded:true,
-      taxes:[ defaultTax("cabos") ],
+      taxes:defaultTaxes("cabos"),
       conditions:{ pagamento:"28 dias, data da fatura (boleto)", prazo:"Entrega em até 5 dias úteis após confirmação", garantia:"Conforme certificação do fabricante (NBR NM 247-3)", obs:"Frete não incluso - cotado conforme CEP de entrega." }
     };
   }
@@ -1911,10 +1921,19 @@
     }
     // cadastro de clientes: o que já existe é mantido; clientes que só aparecem no histórico entram no cadastro (ids determinísticos: dois computadores geram o mesmo registro)
     d.clients = Array.isArray(parsed.clients) ? parsed.clients.filter(isObj).map(normClientRec) : [];
+    migrateClientKinds(d.clients, d.proposalHistory);
     backfillClients(d.clients, d.proposalHistory);
     d.trash = Array.isArray(parsed.trash) ? parsed.trash.filter(isObj).map(normTrashRec) : [];
     if(isObj(parsed.drafts) && isObj(parsed.drafts.projeto)) d.drafts.projeto = normalizeProjetoDraft(parsed.drafts.projeto);
     if(isObj(parsed.drafts) && isObj(parsed.drafts.cabos)) d.drafts.cabos = ensureDraftShape(parsed.drafts.cabos);
+    // O ICMS 18% era o padrão das propostas de cabos e deixou de ser. Só o rascunho aberto, ainda não emitido, perde esse imposto
+    // padrão; propostas já emitidas (histórico) e rascunhos com outros impostos ficam como estão.
+    (function(){
+      var cd = d.drafts.cabos, tx = cd && cd.taxes;
+      if(!tx || tx.length !== 1 || String(tx[0].label).trim().toUpperCase() !== "ICMS" || Number(tx[0].percent) !== 18) return;
+      var emitida = d.proposalHistory.some(function(hh){ return hh && hh.mode === "cabos" && hh.draft && hh.draft.number === cd.number; });
+      if(!emitida) cd.taxes = [];
+    })();
     return d;
   }
   // ---------- cadastro de clientes ----------
@@ -1954,12 +1973,18 @@
   }
   function hashStr(s){ var x = 5381; for(var i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) | 0; return (x >>> 0).toString(36); }
   // id estável a partir do CNPJ/CPF (ou do nome): o mesmo cliente criado em dois computadores vira UM registro ao sincronizar
-  function clientIdFor(c){
+  // O cadastro é separado por tipo (projeto ou cabos): o mesmo CNPJ pode existir nos dois, cada um com o seu id.
+  // Sem tipo informado devolve o id antigo (cadastros de antes da separação mantêm o id).
+  function clientIdFor(c, kind){
     var dg = docDigits(c.doc);
-    return "cl-" + hashStr(dg.length >= 11 ? "d:" + dg : "n:" + normText(c.name));
+    var key = dg.length >= 11 ? "d:" + dg : "n:" + normText(c.name);
+    return "cl-" + hashStr(kind ? kind + "|" + key : key);
   }
+  var CLIENT_KINDS = ["projeto", "cabos"];
+  function clientKindLabel(k){ return k === "cabos" ? "cabos" : "projetos"; }
   function normClientRec(c){
-    var r = Object.assign({ id:"", name:"", doc:"", contact:"", phone:"", email:"", address:"", notes:"", createdAt:"", archived:false, archiveLog:[] }, c);
+    var r = Object.assign({ id:"", name:"", doc:"", contact:"", phone:"", email:"", address:"", notes:"", createdAt:"", archived:false, archiveLog:[], kind:"" }, c);
+    if(CLIENT_KINDS.indexOf(r.kind) < 0) r.kind = "";
     ["name","doc","contact","phone","email","address","notes","createdAt"].forEach(function(k){ if(typeof r[k] !== "string") r[k] = r[k] == null ? "" : String(r[k]); });
     if(!isObj(r.addr)) delete r.addr;
     r.archived = !!r.archived;
@@ -1967,23 +1992,44 @@
     if(!r.id) r.id = clientIdFor(r);
     return r;
   }
-  function sameClientRec(rec, c){
+  function sameClientRec(rec, c, kind){
     if(!rec || !c) return false;
+    if(kind && rec.kind && rec.kind !== kind) return false;
     var d1 = docDigits(rec.doc), d2 = docDigits(c.doc);
     if(d1.length >= 11 && d2.length >= 11) return d1 === d2;
     var n1 = normText(rec.name), n2 = normText(c.name);
     return !!n1 && n1 === n2 && (!d1 || !d2 || d1 === d2);
   }
-  function findClientIn(list, c){
-    for(var i = 0; i < list.length; i++) if(sameClientRec(list[i], c)) return list[i];
+  function findClientIn(list, c, kind){
+    for(var i = 0; i < list.length; i++) if(sameClientRec(list[i], c, kind)) return list[i];
     return null;
   }
+  // Cadastros criados antes da separação (sem tipo): o tipo vem das propostas que o cliente tem. Só projetos ou só cabos: fica nesse tipo
+  // (mantém o id). Nos dois: o cadastro antigo fica como projeto e nasce uma cópia para cabos, com id próprio. Sem propostas: projeto.
+  // Idempotente e igual em qualquer computador (só depende do histórico), então a sincronização não duplica.
+  function migrateClientKinds(list, history){
+    list.slice().forEach(function(rec){
+      if(rec.kind) return;
+      var modes = {};
+      (history || []).forEach(function(hh){
+        var cl = hh && hh.draft && hh.draft.client;
+        if(cl && (hh.mode === "projeto" || hh.mode === "cabos") && sameClientRec(rec, cl)) modes[hh.mode] = true;
+      });
+      if(modes.projeto && modes.cabos){
+        rec.kind = "projeto";
+        var copy = normClientRec(Object.assign(JSON.parse(JSON.stringify(rec)), { kind:"cabos", id:clientIdFor(rec, "cabos") }));
+        if(!list.some(function(x){ return x.id === copy.id; })) list.push(copy);
+      } else {
+        rec.kind = modes.cabos ? "cabos" : "projeto";
+      }
+    });
+  }
   // Cria o cliente no cadastro ou atualiza o existente com os dados preenchidos (campo vazio nunca apaga dado já cadastrado)
-  function upsertClientInto(list, c, when){
+  function upsertClientInto(list, c, when, kind){
     if(!isObj(c) || !String(c.name || "").trim()) return null;
-    var rec = findClientIn(list, c);
+    var rec = findClientIn(list, c, kind);
     if(!rec){
-      rec = normClientRec({ id:clientIdFor(c), name:String(c.name).trim(), createdAt:when || todayISO() });
+      rec = normClientRec({ id:clientIdFor(c, kind), kind:kind, name:String(c.name).trim(), createdAt:when || todayISO() });
       list.push(rec);
     }
     ["doc","contact","phone","email","address"].forEach(function(k){
@@ -1999,14 +2045,15 @@
     (history || []).slice().reverse().forEach(function(hh){
       var cl = hh && hh.draft && hh.draft.client;
       if(!isObj(cl) || !String(cl.name || "").trim()) return;
-      var ex = findClientIn(list, cl);
+      if(hh.mode !== "projeto" && hh.mode !== "cabos") return;
+      var ex = findClientIn(list, cl, hh.mode);
       if(ex && !created[ex.id]) return;                 // já cadastrado (talvez editado à mão): não mexe
-      var rec = upsertClientInto(list, cl, hh.savedAt || (hh.draft && hh.draft.date) || todayISO());
+      var rec = upsertClientInto(list, cl, hh.savedAt || (hh.draft && hh.draft.date) || todayISO(), hh.mode);
       if(rec) created[rec.id] = true;
     });
   }
   function upsertClientFromDraft(cl){
-    var rec = upsertClientInto(state.clients, cl, todayISO());
+    var rec = upsertClientInto(state.clients, cl, todayISO(), state.mode);
     if(rec && rec.archived){
       rec.archived = false;
       rec.archiveLog.push({ action:"unarchived", at:todayISO(), reason:"reativado automaticamente: proposta emitida para este cliente" });
@@ -2016,7 +2063,7 @@
   function clientStats(rec){
     var s = { n:0, last:"", sold:0, soldN:0 };
     (state.proposalHistory || []).forEach(function(hh){
-      if(!hh || !isObj(hh.draft) || !sameClientRec(rec, hh.draft.client)) return;
+      if(!hh || !isObj(hh.draft) || (rec.kind && hh.mode !== rec.kind) || !sameClientRec(rec, hh.draft.client, rec.kind)) return;
       s.n++;
       var d = hh.draft.date || hh.savedAt || "";
       if(d > s.last) s.last = d;
@@ -2067,10 +2114,13 @@
     if(!box) return;
     var q = normText(clientsQuery);
     var showArch = clientsShowArchived;
-    var list = state.clients.filter(function(c){ return (showArch || !c.archived) && clientMatchesQuery(c, q); })
+    var lg = document.getElementById("clients-legend-name"); if(lg) lg.textContent = clientKindLabel(state.mode);
+    var lg2 = document.getElementById("clients-legend-name2"); if(lg2) lg2.textContent = clientKindLabel(state.mode);
+    var outro = document.getElementById("clients-other-name"); if(outro) outro.textContent = clientKindLabel(state.mode === "cabos" ? "projeto" : "cabos");
+    var list = state.clients.filter(function(c){ return c.kind === state.mode && (showArch || !c.archived) && clientMatchesQuery(c, q); })
       .sort(function(a, b){ return (a.archived ? 1 : 0) - (b.archived ? 1 : 0) || a.name.localeCompare(b.name, "pt-BR"); });
     if(!list.length){
-      box.innerHTML = '<div class="hint">'+(q ? "Nenhum cliente encontrado." : 'Nenhum cliente cadastrado ainda. Eles entram aqui quando a primeira proposta é emitida, ou use "+ cliente".')+'</div>';
+      box.innerHTML = '<div class="hint">'+(q ? "Nenhum cliente encontrado." : 'Nenhum cliente de '+clientKindLabel(state.mode)+' cadastrado ainda. Eles entram aqui quando a primeira proposta é emitida, ou use "+ cliente".')+'</div>';
       return;
     }
     box.innerHTML = '<div class="cli-table"><div class="cli-row cli-head"><span>Cliente</span><span>CPF / CNPJ</span><span>Cidade/UF</span><span class="cli-n">Propostas (qtd)</span><span></span></div>' +
@@ -2090,9 +2140,9 @@
   }
   function addClientDialog(){
     openDialog({ title:"Novo cliente", okLabel:"Cadastrar", fields:clientDialogFields(), onOk:function(v){
-      var dup = findClientIn(state.clients, v);
+      var dup = findClientIn(state.clients, v, state.mode);
       if(dup) return dup.archived ? 'Já existe um cliente arquivado com esse nome/CNPJ ("'+dup.name+'"). Restaure-o na lista de arquivados.' : 'Já existe um cliente com esse nome/CNPJ: "'+dup.name+'".';
-      var rec = normClientRec({ id:clientIdFor(v), name:v.name, doc:formatDoc(v.doc), contact:v.contact, phone:v.phone, email:v.email, address:v.address, notes:v.notes, createdAt:todayISO() });
+      var rec = normClientRec({ id:clientIdFor(v, state.mode), kind:state.mode, name:v.name, doc:formatDoc(v.doc), contact:v.contact, phone:v.phone, email:v.email, address:v.address, notes:v.notes, createdAt:todayISO() });
       state.clients.push(rec);
       renderClientsList(); renderClientHistoryDatalist(); scheduleSave();
       toast("Cliente cadastrado");
@@ -2102,7 +2152,7 @@
     var c = state.clients.find(function(x){ return x.id === cid; });
     if(!c) return;
     openDialog({ title:"Editar cliente", okLabel:"Salvar", fields:clientDialogFields(c), onOk:function(v){
-      var other = state.clients.find(function(x){ return x !== c && sameClientRec(x, v); });
+      var other = state.clients.find(function(x){ return x !== c && sameClientRec(x, v, c.kind); });
       if(other) return 'Já existe outro cliente com esse nome/CNPJ: "'+other.name+'".';
       ["name","doc","contact","phone","email","notes"].forEach(function(k){ c[k] = v[k]; });
       c.doc = formatDoc(c.doc);
@@ -2129,7 +2179,7 @@
   function deleteClientDialog(cid){
     var c = state.clients.find(function(x){ return x.id === cid; });
     if(!c) return;
-    var n = state.proposalHistory.filter(function(h){ return h.draft && sameClientRec(c, h.draft.client); }).length;
+    var n = state.proposalHistory.filter(function(h){ return h.draft && (!c.kind || h.mode === c.kind) && sameClientRec(c, h.draft.client, c.kind); }).length;
     if(n){ alert('"'+c.name+'" tem '+n+(n === 1 ? ' proposta' : ' propostas')+' no histórico.\n\nExclua ou arquive as propostas antes, ou apenas arquive o cliente.'); return; }
     openDialog({ title:"Excluir cliente: "+c.name, intro:"O cliente vai para a Lixeira, de onde pode ser restaurado.", okLabel:"Enviar para a Lixeira",
       fields:[{ id:"reason", label:"Motivo (fica registrado)", type:"textarea", required:true }],
@@ -2146,7 +2196,7 @@
     var rec = state.clients.find(function(x){ return x.id === cid; });
     if(!rec) return;
     var dr = draft();
-    if(String(dr.client.name || "").trim() && !sameClientRec(rec, dr.client) && !confirm('Trocar o cliente da proposta aberta ('+dr.client.name+') por "'+rec.name+'"?')) return;
+    if(String(dr.client.name || "").trim() && !sameClientRec(rec, dr.client, rec.kind) && !confirm('Trocar o cliente da proposta aberta ('+dr.client.name+') por "'+rec.name+'"?')) return;
     var nc = Object.assign(emptyClient(), { name:rec.name, doc:formatDoc(rec.doc), contact:rec.contact, phone:rec.phone, email:rec.email, address:rec.address });
     if(isObj(rec.addr)) nc.addr = Object.assign(emptyAddr(), rec.addr);
     dr.client = nc;
@@ -2225,7 +2275,12 @@
         else msg = "Proposta "+p.number+" restaurada";
       }
     } else if(t.kind === "cliente"){
-      if(!state.clients.some(function(x){ return x.id === p.id; })){ state.clients.push(normClientRec(p)); msg = "Cliente restaurado"; }
+      if(!state.clients.some(function(x){ return x.id === p.id; })){
+        var back = [normClientRec(p)];
+        migrateClientKinds(back, state.proposalHistory);
+        back.forEach(function(rc){ if(!state.clients.some(function(x){ return x.id === rc.id; })) state.clients.push(rc); });
+        msg = "Cliente restaurado";
+      }
     } else if(t.kind === "produto"){
       if(!state.cableCatalog.some(function(x){ return x.id === p.id; })){ putAt(state.cableCatalog, p); msg = "Produto restaurado no catálogo"; }
     } else if(t.kind === "servico"){
@@ -3378,17 +3433,6 @@
     if(d.length === 10) return "("+d.slice(0,2)+") "+d.slice(2,6)+"-"+d.slice(6);
     return raw||"";
   }
-  function formatCnpjAddress(data){
-    var parts = [];
-    var line1 = [data.logradouro, data.numero].filter(Boolean).join(", ");
-    if(data.complemento) line1 += " - "+data.complemento;
-    if(line1) parts.push(line1);
-    if(data.bairro) parts.push(data.bairro);
-    var cityUf = [data.municipio, data.uf].filter(Boolean).join("/");
-    if(cityUf) parts.push(cityUf);
-    if(data.cep) parts.push("CEP "+data.cep);
-    return parts.join(" - ");
-  }
   // targetClient é o cliente do draft ativo NO MOMENTO em que a busca começou — a resposta pode
   // chegar depois de o usuário trocar de proposta/modo, então cada campo só é escrito na tela se
   // esse draft ainda for o que está em exibição (o dado em si é sempre salvo em targetClient).
@@ -3479,7 +3523,7 @@
   function renderClientHistoryDatalist(){
     var dl = document.getElementById("client-history-list");
     var options = "";
-    state.clients.filter(function(c){ return !c.archived && c.name; }).sort(function(a, b){ return a.name.localeCompare(b.name, "pt-BR"); }).forEach(function(c){
+    state.clients.filter(function(c){ return c.kind === state.mode && !c.archived && c.name; }).sort(function(a, b){ return a.name.localeCompare(b.name, "pt-BR"); }).forEach(function(c){
       options += '<option value="'+escapeHtml(c.name)+'"></option>';
     });
     dl.innerHTML = options;
@@ -3489,7 +3533,7 @@
   function findMostRecentClientByName(name){
     var q = (name||"").trim().toLowerCase();
     if(!q) return null;
-    var reg = state.clients.find(function(c){ return !c.archived && normText(c.name) === normText(name); });
+    var reg = state.clients.find(function(c){ return c.kind === state.mode && !c.archived && normText(c.name) === normText(name); });
     if(reg) return reg;
     var scoped = historyForMode();
     for(var i=0;i<scoped.length;i++){
@@ -5694,26 +5738,28 @@
     var totals = calcTotals(h.draft);
     var modeLabel = h.mode === "cabos" ? "Cabos" : "Projeto";
     var statusLabel = { emitida:"Emitida", vendida:"Vendida", cancelada:"Cancelada" }[h.status] || h.status;
-    var actions = '<button type="button" class="btn btn-sm hist-open" data-hid="'+h.id+'">Abrir</button>';
-    actions += '<button type="button" class="btn-ghost btn-sm hist-duplicate" data-hid="'+h.id+'" title="Cria uma proposta nova com os mesmos itens e condições, número novo e cliente em branco">Duplicar</button>';
+    // Três botões à vista: o passo seguinte (principal), "Abrir" e o menu "⋯" com o resto.
+    var mb = function(cls, label, title){ return '<button type="button" class="btn-ghost btn-sm '+cls+'" data-hid="'+h.id+'"'+(title ? ' title="'+title+'"' : '')+'>'+label+'</button>'; };
+    var primary = "", menu = "";
     if(opts.archived){
-      actions += '<button type="button" class="btn-ghost btn-sm hist-unarchive" data-hid="'+h.id+'">Desarquivar</button>';
-      if(h.status !== "vendida") actions += '<button type="button" class="btn-ghost btn-sm hist-delete" data-hid="'+h.id+'" title="Envia a proposta para a Lixeira">Excluir</button>';
-    } else {
-      if(h.status === "emitida"){
-        actions += '<button type="button" class="btn-ghost btn-sm hist-contact" data-hid="'+h.id+'" title="Anota o contato com o cliente e agenda o próximo retorno">Registrar contato</button>';
-        actions += '<button type="button" class="btn-ghost btn-sm hist-accept" data-hid="'+h.id+'" title="Guarda quando e como o cliente aceitou a proposta">'+(h.acceptedAt ? 'Editar aceite' : 'Registrar aceite')+'</button>';
-        actions += '<button type="button" class="btn btn-sm hist-sell" data-hid="'+h.id+'" style="background:var(--good); border-color:var(--good); color:#fff;">Marcar vendida</button>';
-        actions += '<button type="button" class="btn-ghost btn-sm hist-cancel" data-hid="'+h.id+'">Cancelar</button>';
-      } else if(h.status === "vendida"){
-        if(h.mode === "projeto") actions += '<button type="button" class="btn btn-sm hist-track" data-hid="'+h.id+'" style="background:var(--good); border-color:var(--good); color:#fff;">Acompanhar</button>';
-        actions += '<button type="button" class="btn-ghost btn-sm hist-unsell" data-hid="'+h.id+'">Desfazer venda</button>';
-      } else if(h.status === "cancelada"){
-        actions += '<button type="button" class="btn-ghost btn-sm hist-reopen" data-hid="'+h.id+'">Reabrir</button>';
-      }
-      actions += '<button type="button" class="btn-ghost btn-sm hist-archive" data-hid="'+h.id+'">Arquivar</button>';
-      if(h.status !== "vendida") actions += '<button type="button" class="btn-ghost btn-sm hist-delete" data-hid="'+h.id+'" title="Envia a proposta para a Lixeira">Excluir</button>';
+      primary = mb("hist-unarchive", "Desarquivar");
+      menu = mb("hist-duplicate", "Duplicar", "Cria uma proposta nova com os mesmos itens e condições, número novo e cliente em branco");
+      if(h.status !== "vendida") menu += mb("hist-delete", "Excluir", "Envia a proposta para a Lixeira");
+    } else if(h.status === "emitida"){
+      primary = '<button type="button" class="btn btn-sm hist-sell" data-hid="'+h.id+'" style="background:var(--good); border-color:var(--good); color:#fff;">Marcar vendida</button>';
+      menu = mb("hist-contact", "Registrar contato", "Anota o contato com o cliente e agenda o próximo retorno") +
+             mb("hist-duplicate", "Duplicar", "Cria uma proposta nova com os mesmos itens e condições, número novo e cliente em branco") +
+             mb("hist-cancel", "Cancelar proposta") + mb("hist-archive", "Arquivar");
+    } else if(h.status === "vendida"){
+      if(h.mode === "projeto") primary = '<button type="button" class="btn btn-sm hist-track" data-hid="'+h.id+'" style="background:var(--good); border-color:var(--good); color:#fff;">Acompanhar</button>';
+      menu = mb("hist-duplicate", "Duplicar", "Cria uma proposta nova com os mesmos itens e condições, número novo e cliente em branco") +
+             mb("hist-unsell", "Desfazer venda") + mb("hist-archive", "Arquivar");
+    } else if(h.status === "cancelada"){
+      primary = '<button type="button" class="btn btn-sm hist-reopen" data-hid="'+h.id+'">Reabrir</button>';
+      menu = mb("hist-duplicate", "Duplicar", "Cria uma proposta nova com os mesmos itens e condições, número novo e cliente em branco") + mb("hist-archive", "Arquivar");
     }
+    var actions = primary + mb("hist-open", "Abrir") +
+      '<details class="hist-more"><summary class="btn-ghost btn-sm" aria-label="Mais ações" title="Mais ações">⋯</summary><div class="hist-menu">'+menu+'</div></details>';
     var reasonEntry = !opts.archived ? lastArchiveReason(h) : null;
     var expiredBadge = (h.status==="emitida" && isProposalExpired(h.draft))
       ? ' <span style="color:var(--danger); font-weight:700;">· Vencida</span>' : '';
@@ -5736,7 +5782,7 @@
           (reasonEntry ? '<div style="font-size:11px; color:var(--ink-faint); margin-top:4px; font-style:italic;">Desarquivada em '+dateBR(reasonEntry.at)+': "'+escapeHtml(reasonEntry.reason)+'"</div>' : '') +
           logHtml +
         '</div>' +
-        '<div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">'+actions+'</div>' +
+        '<div class="hist-actions">'+actions+'</div>' +
       '</div>'
     );
   }
@@ -5864,12 +5910,15 @@
       ],
       onOk:function(v){
         if(v.at > todayISO()) return "A data do aceite não pode ser futura.";
-        hh.acceptedAt = v.at; hh.acceptedBy = v.by; hh.acceptedVia = v.via; hh.acceptNote = v.note;
-        hh.followUpAt = "";
-        addLog(hh, "Aceite registrado em "+dateBR(v.at)+(v.by ? " por "+v.by : "")+" ("+labelOf(ACCEPT_VIA, v.via)+")");
+        applyAccept(hh, v);
         renderHistoryList(); scheduleSave();
         toast("Aceite registrado — marque como vendida quando fechar");
       }});
+  }
+  function applyAccept(hh, v){
+    hh.acceptedAt = v.at; hh.acceptedBy = v.by; hh.acceptedVia = v.via; hh.acceptNote = v.note;
+    hh.followUpAt = "";
+    addLog(hh, "Aceite registrado em "+dateBR(v.at)+(v.by ? " por "+v.by : "")+" ("+labelOf(ACCEPT_VIA, v.via)+")");
   }
   function historyAlertsHtml(list){
     var late = pendingFollowUps(list).sort(function(a, b){ return a.followUpAt < b.followUpAt ? -1 : 1; });
@@ -6261,11 +6310,36 @@
       }});
   }
 
+  // Botão "Marcar vendida": projetos abrem um quadro com o aceite do cliente (opcional); cabos só pedem confirmação.
+  function sellFromHistory(hid){
+    var h = findHistoryEntry(hid);
+    if(!h) return;
+    if(h.mode !== "projeto") return markSold(hid);
+    if(h.status === "vendida"){ toast("Essa proposta já está marcada como vendida"); return; }
+    openDialog({ title:"Marcar vendida — "+h.number, intro:"Se o cliente já aceitou, anote quando e como (opcional). Deixe a data em branco para só marcar como vendida.", okLabel:"Marcar vendida",
+      fields:[
+        { id:"at", label:"Data do aceite (opcional)", type:"date", value:h.acceptedAt || "" },
+        { id:"by", label:"Quem aceitou", value:h.acceptedBy || (h.draft.client && h.draft.client.contact) || (h.draft.client && h.draft.client.name) || "" },
+        { id:"via", label:"Como foi aceita", type:"select", options:ACCEPT_VIA, value:h.acceptedVia || "assinatura" },
+        { id:"note", label:"Observação (opcional)", type:"textarea", value:h.acceptNote || "" }
+      ],
+      onOk:function(v){
+        var hh = findHistoryEntry(hid);
+        if(!hh) return "Proposta não encontrada.";
+        if(hh.status === "vendida") return "Essa proposta já está marcada como vendida.";
+        if(v.at && v.at > todayISO()) return "A data do aceite não pode ser futura.";
+        if(v.at) applyAccept(hh, v);
+        sellEntry(hh);
+      }});
+  }
   function markSold(hid){
     var h = findHistoryEntry(hid);
     if(!h) return;
     if(h.status === "vendida"){ toast("Essa proposta já está marcada como vendida — o estoque não foi baixado de novo"); return; }
     if(!confirm('Marcar a proposta '+h.number+(h.mode==="cabos" ? ' como vendida? Isso dá baixa no estoque dos itens que casarem com o catálogo.' : ' como vendida (fechada)?'))) return;
+    sellEntry(h);
+  }
+  function sellEntry(h){
     var negativeCount = 0, unmatched = [], ambiguous = [];
     (h.mode === "cabos" ? h.draft.items : []).forEach(function(it){
       var r = findCatalogEntryForItem(it);
@@ -6412,6 +6486,12 @@
       renderHistoryList();
     });
     document.getElementById("btn-export-history-csv").addEventListener("click", exportHistoryCsv);
+    document.addEventListener("click", function(e){
+      document.querySelectorAll("details.hist-more[open]").forEach(function(d){ if(!d.contains(e.target)) d.removeAttribute("open"); });
+    });
+    document.addEventListener("keydown", function(e){
+      if(e.key === "Escape") document.querySelectorAll("details.hist-more[open]").forEach(function(d){ d.removeAttribute("open"); });
+    });
     var container = document.getElementById("history-list");
     container.addEventListener("change", function(e){
       var due = e.target.closest && e.target.closest(".trk-due");
@@ -6424,7 +6504,9 @@
       var btn;
       if((btn = e.target.closest(".hist-open"))) return openHistoryEntry(btn.getAttribute("data-hid"));
       if((btn = e.target.closest(".hist-duplicate"))) return duplicateFromHistory(btn.getAttribute("data-hid"));
-      if((btn = e.target.closest(".hist-sell"))) return markSold(btn.getAttribute("data-hid"));
+      var menuDet = e.target.closest(".hist-menu") && e.target.closest("details.hist-more");
+      if(menuDet) menuDet.removeAttribute("open");
+      if((btn = e.target.closest(".hist-sell"))) return sellFromHistory(btn.getAttribute("data-hid"));
       if((btn = e.target.closest(".hist-unsell"))) return unmarkSold(btn.getAttribute("data-hid"));
       if((btn = e.target.closest(".hist-cancel"))) return cancelProposal(btn.getAttribute("data-hid"));
       if((btn = e.target.closest(".hist-reopen"))) return reopenProposal(btn.getAttribute("data-hid"));
@@ -6439,7 +6521,6 @@
       if(e.target.closest(".trk-info")) return dateStepDialog(trackOpenId, "infoAt", "Informações e documentos recebidos", "Data em que o cliente enviou tudo o que você precisava para começar.");
       if(e.target.closest(".trk-delivered")) return dateStepDialog(trackOpenId, "deliveredAt", "Projeto entregue", "Data em que o projeto foi entregue ao cliente.");
       if((btn = e.target.closest(".hist-contact"))) return contactDialog(btn.getAttribute("data-hid"));
-      if((btn = e.target.closest(".hist-accept"))) return acceptDialog(btn.getAttribute("data-hid"));
       if(e.target.closest(".hist-onlyfollow")){
         historyFilters.follow = !historyFilters.follow;
         document.getElementById("hf-follow").checked = historyFilters.follow;
@@ -6477,7 +6558,7 @@
     container.innerHTML = taxes.map(function(t,i){
       return (
         '<div class="tax-row" data-index="'+i+'">' +
-          '<div class="field"><label>Tributo</label><input data-tfield="label" data-index="'+i+'" value="'+escapeHtml(t.label)+'" placeholder="ICMS, ISS..."></div>' +
+          '<div class="field"><label>Tributo</label><input data-tfield="label" data-index="'+i+'" value="'+escapeHtml(t.label)+'" placeholder="ISS, taxa..."></div>' +
           '<div class="field" style="max-width:90px;"><label>%</label><input type="number" min="0" step="0.01" data-tfield="percent" data-index="'+i+'" value="'+escapeHtml(t.percent)+'"></div>' +
           '<button type="button" class="btn-ghost btn-sm remove-tax" data-index="'+i+'" title="Remover">✕</button>' +
         '</div>'
@@ -7108,251 +7189,6 @@
       img.onerror = function(){ resolve(null); };
       img.src = src;
     });
-  }
-
-  function renderProposalCanvas(logoImg){
-    var dr = draft();
-    var mode = state.mode;
-    var totals = calcTotals(dr);
-    var modeColor = mode==="cabos" ? "#B5652E" : "#2B5876";
-    var LW = 780, ML = 44, MR = 44, CW = LW-ML-MR;
-    var SCALE = 2;
-
-    function layout(ctx, draw){
-      var y = 36;
-
-      function sectionLabel(text){
-        ctx.font = "700 10px "+CV_SANS;
-        if(draw){ ctx.fillStyle=CV_FAINT; ctx.textAlign="left"; ctx.fillText(text.toUpperCase(), ML, y+8); }
-        y += 14;
-        if(draw){ ctx.strokeStyle=CV_LINE; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(ML,y); ctx.lineTo(LW-MR,y); ctx.stroke(); }
-        y += 14;
-      }
-
-      function fieldGrid(pairs){
-        var colW = (CW-24)/2;
-        for(var i=0;i<pairs.length;i+=2){
-          var rowPairs = pairs.slice(i,i+2);
-          var rowH = 0;
-          rowPairs.forEach(function(p){
-            ctx.font = "13px "+CV_SANS;
-            var lines = wrapText(ctx, p[1]||"—", colW);
-            rowH = Math.max(rowH, 13 + lines.length*15);
-          });
-          rowPairs.forEach(function(p, ci){
-            var x = ML + ci*(colW+24);
-            ctx.font = "700 9.5px "+CV_SANS;
-            if(draw){ ctx.fillStyle=CV_FAINT; ctx.textAlign="left"; ctx.fillText(String(p[0]).toUpperCase(), x, y+8); }
-            ctx.font = "13px "+CV_SANS;
-            var lines = wrapText(ctx, p[1]||"—", colW);
-            var vy = y+24;
-            lines.forEach(function(line){
-              if(draw){ ctx.fillStyle=CV_INK; ctx.fillText(line, x, vy); }
-              vy += 15;
-            });
-          });
-          y += rowH + 8;
-        }
-        y += 6;
-      }
-
-      // header
-      var companyX = ML;
-      var yCompany = y;
-      if(logoImg) companyX = ML+52+12;
-      ctx.textAlign = "left";
-      var headerLeftMaxW = (LW-MR-210) - companyX;
-      ctx.font = "700 15px "+CV_SANS;
-      var nameLines = wrapText(ctx, state.company.name||"Sua empresa", headerLeftMaxW);
-      var metaLines = [];
-      if(state.company.doc) metaLines.push("CNPJ "+formatDoc(state.company.doc));
-      if(state.company.address) metaLines.push(state.company.address);
-      if(state.company.address2) metaLines.push(state.company.address2);
-      var contactLine = [state.company.phone, state.company.email, state.company.site].filter(Boolean).join("  ·  ");
-      if(contactLine) metaLines.push(contactLine);
-      ctx.font = "11px "+CV_SANS;
-      var metaWrapped = metaLines.map(function(line){ return wrapText(ctx, line, headerLeftMaxW); });
-      var metaLineCount = metaWrapped.reduce(function(s,arr){ return s+arr.length; }, 0);
-      // Centraliza a logo verticalmente junto ao bloco de texto em vez de deixá-la grudada no topo
-      // — com várias linhas de endereço a logo "flutuava" acima do texto.
-      var textBlockHeight = nameLines.length*18 + 4 + metaLineCount*15;
-      if(logoImg && draw) ctx.drawImage(logoImg, ML, y+Math.max(0,(textBlockHeight-52)/2), 52, 52);
-      ctx.font = "700 15px "+CV_SANS;
-      nameLines.forEach(function(l){
-        if(draw){ ctx.fillStyle=CV_INK; ctx.fillText(l, companyX, yCompany+13); }
-        yCompany += 18;
-      });
-      yCompany += 4;
-      ctx.font = "11px "+CV_SANS;
-      metaWrapped.forEach(function(wrapped){
-        wrapped.forEach(function(l){
-          if(draw){ ctx.fillStyle=CV_SOFT; ctx.fillText(l, companyX, yCompany+9); }
-          yCompany += 15;
-        });
-      });
-      var leftBottom = Math.max(yCompany, y+(logoImg?52:0));
-
-      var yDoc = y;
-      ctx.textAlign = "right";
-      ctx.font = "700 10px "+CV_SANS;
-      if(draw){ ctx.fillStyle=modeColor; ctx.fillText(mode==="cabos" ? "PROPOSTA DE FORNECIMENTO" : "PROPOSTA DE SERVIÇO", LW-MR, yDoc+9); }
-      yDoc += 17;
-      ctx.font = "700 14px "+CV_SANS;
-      if(draw){ ctx.fillStyle=CV_INK; ctx.fillText("Nº "+dr.number, LW-MR, yDoc+11); }
-      yDoc += 19;
-      ctx.font = "11px "+CV_SANS;
-      if(draw){ ctx.fillStyle=CV_SOFT; ctx.fillText("Data "+dateBR(dr.date), LW-MR, yDoc+9); }
-      yDoc += 15;
-      if(draw){ ctx.fillText("Válida até "+addDaysBR(dr.date, dr.validadeDias), LW-MR, yDoc+9); }
-      yDoc += 15;
-
-      y = Math.max(leftBottom, yDoc) + 12;
-      if(draw){ ctx.strokeStyle=modeColor; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(ML,y); ctx.lineTo(LW-MR,y); ctx.stroke(); }
-      y += 24;
-
-      // title
-      ctx.textAlign = "left";
-      ctx.font = "700 18px "+CV_SANS;
-      if(draw){ ctx.fillStyle=CV_INK; ctx.fillText("Proposta Comercial", ML, y+14); }
-      y += 24;
-      ctx.font = "12px "+CV_SANS;
-      if(draw){ ctx.fillStyle=CV_SOFT; ctx.fillText(mode==="cabos" ? "Fornecimento de materiais elétricos" : "Projeto elétrico e consultoria técnica", ML, y+9); }
-      y += 26;
-
-      // client
-      sectionLabel("Cliente");
-      fieldGrid([
-        ["Nome / Razão social", dr.client.name], ["CNPJ/CPF", formatDoc(dr.client.doc)],
-        ["Endereço", dr.client.address], ["Contato", dr.client.contact],
-        ["Telefone", dr.client.phone], ["E-mail", dr.client.email]
-      ]);
-
-      // items
-      sectionLabel("Itens");
-      var colDesc=330, colQty=90, colPrice=130, colTotal=CW-colDesc-colQty-colPrice;
-      var xDesc=ML, xQty=xDesc+colDesc, xPrice=xQty+colQty, xTotal=xPrice+colPrice;
-      ctx.font = "700 9.5px "+CV_SANS;
-      if(draw){
-        ctx.fillStyle=CV_FAINT; ctx.textAlign="left";
-        ctx.fillText(mode==="cabos" ? "PRODUTO" : "DESCRIÇÃO", xDesc, y+8);
-        ctx.textAlign="right";
-        ctx.fillText("QTD", xQty+colQty, y+8);
-        ctx.fillText("VALOR UNIT.", xPrice+colPrice, y+8);
-        ctx.fillText("TOTAL", xTotal+colTotal, y+8);
-      }
-      y += 12;
-      if(draw){ ctx.strokeStyle=CV_LINE_STRONG; ctx.beginPath(); ctx.moveTo(ML,y); ctx.lineTo(LW-MR,y); ctx.stroke(); }
-      y += 14;
-
-      dr.items.forEach(function(it){
-        var lineTotal = (Number(it.qty)||0)*(Number(it.price)||0);
-        ctx.font = "12.5px "+CV_SANS;
-        var fullDesc = (it.desc||"—") + (it.detail ? " ("+it.detail+")" : "");
-        var descLines = wrapText(ctx, fullDesc, colDesc-10);
-        var rowTop = y;
-        var dy = y+11;
-        ctx.textAlign = "left";
-        descLines.forEach(function(l){ if(draw){ ctx.fillStyle=CV_INK; ctx.fillText(l, xDesc, dy); } dy += 15; });
-        ctx.font = "12px "+CV_MONO;
-        ctx.textAlign = "right";
-        if(draw){
-          ctx.fillStyle = CV_INK;
-          ctx.fillText(fmtNum(it.qty, it.unit==="m"?0:2)+" "+it.unit, xQty+colQty, rowTop+11);
-          ctx.fillText(fmtBRL(it.price), xPrice+colPrice, rowTop+11);
-          ctx.fillText(fmtBRL(lineTotal), xTotal+colTotal, rowTop+11);
-        }
-        y = Math.max(dy, rowTop+17) + 8;
-        if(draw){ ctx.strokeStyle=CV_LINE; ctx.beginPath(); ctx.moveTo(ML,y); ctx.lineTo(LW-MR,y); ctx.stroke(); }
-        y += 10;
-      });
-
-      // totals
-      y += 4;
-      var totalsW = 280, totalsX = LW-MR-totalsW;
-      function totalsRow(label, value, opts){
-        opts = opts||{};
-        var big = !!opts.big, bold = !!opts.bold;
-        if(draw){
-          ctx.textAlign = "left";
-          ctx.font = (bold?"700 ":"") + (big?"16px ":"12.5px ") + CV_SANS;
-          ctx.fillStyle = bold ? CV_INK : CV_SOFT;
-          ctx.fillText(label, totalsX, y+(big?12:9));
-          ctx.textAlign = "right";
-          ctx.font = (bold?"700 ":"") + (big?"16px ":"12px ") + CV_MONO;
-          ctx.fillText(value, totalsX+totalsW, y+(big?12:9));
-        }
-        y += big ? 24 : 18;
-      }
-      totalsRow("Subtotal", fmtBRL(totals.subtotal));
-      if(totals.discountAmount>0) totalsRow(discountLabel(dr,totals), "-"+fmtBRL(totals.discountAmount));
-      var taxLines = dr.taxes.filter(function(t){return t.label||t.percent;}).map(function(t){
-        return (t.label||"Imposto")+" "+fmtNum(t.percent,2)+"%";
-      }).join(" + ");
-      if(taxLines) totalsRow("Impostos ("+taxLines+")", dr.taxIncluded ? "inclusos" : "+"+fmtBRL(totals.taxAmount));
-      if(draw){ ctx.strokeStyle=modeColor; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(totalsX,y+4); ctx.lineTo(totalsX+totalsW,y+4); ctx.stroke(); }
-      y += 16;
-      totalsRow("Valor total", fmtBRL(totals.total), {bold:true, big:true});
-      y += 10;
-
-      // conditions
-      sectionLabel("Condições comerciais");
-      fieldGrid([
-        ["Forma de pagamento", dr.conditions.pagamento],
-        [mode==="cabos" ? "Prazo de entrega" : "Prazo de execução", dr.conditions.prazo],
-        ["Garantia", dr.conditions.garantia],
-        ["Validade da proposta", (dr.validadeDias||0)+" dias"]
-      ]);
-      if(dr.conditions.obs){
-        ctx.font = "700 9.5px "+CV_SANS;
-        if(draw){ ctx.fillStyle=CV_FAINT; ctx.textAlign="left"; ctx.fillText("OBSERVAÇÕES", ML, y+8); }
-        y += 13;
-        ctx.font = "12.5px "+CV_SANS;
-        var obsLines = wrapText(ctx, dr.conditions.obs, CW);
-        obsLines.forEach(function(l){ if(draw){ ctx.fillStyle=CV_INK; ctx.fillText(l, ML, y+9); } y += 15; });
-        y += 8;
-      }
-
-      // signatures
-      y += 30;
-      var sigW = (CW-40)/2;
-      var sigs = [ [ML, state.company.name||"Empresa"], [ML+sigW+40, dr.client.name||"Cliente"] ];
-      sigs.forEach(function(sig){
-        if(draw){
-          ctx.strokeStyle=CV_LINE_STRONG; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(sig[0],y); ctx.lineTo(sig[0]+sigW,y); ctx.stroke();
-          ctx.font="11px "+CV_SANS; ctx.fillStyle=CV_SOFT; ctx.textAlign="center";
-          ctx.fillText(sig[1], sig[0]+sigW/2, y+16);
-        }
-      });
-      y += 40;
-
-      // footer
-      var footerH = 32;
-      if(draw){
-        ctx.fillStyle = "#F3F5F4";
-        ctx.fillRect(0,y,LW,footerH);
-        ctx.strokeStyle = CV_LINE; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(LW,y); ctx.stroke();
-        ctx.font = "10px "+CV_MONO; ctx.fillStyle = CV_FAINT;
-        ctx.textAlign = "left"; ctx.fillText(dr.number, ML, y+20);
-        ctx.textAlign = "right"; ctx.fillText("Gerado em "+dateBR(todayISO()), LW-MR, y+20);
-      }
-      y += footerH + 10;
-
-      return y;
-    }
-
-    var scratch = document.createElement("canvas");
-    var mctx = scratch.getContext("2d");
-    var totalH = layout(mctx, false);
-
-    var canvas = document.createElement("canvas");
-    canvas.width = Math.ceil(LW*SCALE);
-    canvas.height = Math.ceil(totalH*SCALE);
-    var ctx = canvas.getContext("2d");
-    ctx.scale(SCALE, SCALE);
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0,0,LW,totalH);
-    layout(ctx, true);
-    return canvas;
   }
 
   // ---------- real PDF (only reliable outside the Claude sandbox — used when this file runs standalone) ----------
@@ -8600,10 +8436,6 @@
   }
 
   function exportStockReportPdf(){
-    if(window.claude && typeof window.claude.use === "function"){
-      toast("Relatório de estoque disponível fora do chat (arquivo local ou pelos links)");
-      return;
-    }
     var layoutResult;
     try{
       layoutResult = buildStockReportOps();
@@ -8822,43 +8654,6 @@
     return out;
   }
 
-  function buildStandaloneHtml(){
-    var sheet = document.getElementById("sheet");
-    var styleText = document.querySelector("style").textContent;
-    var dr = draft();
-    return (
-      '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">' +
-      '<title>Proposta '+escapeHtml(dr.number)+'</title>' +
-      '<style>'+styleText+
-        'body{background:#fff;margin:0;padding:24px;display:flex;justify-content:center;}' +
-        '@media print{body{padding:0;}}' +
-      '</style></head><body>' + sheet.outerHTML + '</body></html>'
-    );
-  }
-
-  function downloadAsPng(downloads){
-    var logoSrc = state.company.logo;
-    (logoSrc ? loadImage(logoSrc) : Promise.resolve(null)).then(function(logoImg){
-      var canvas;
-      try{
-        canvas = renderProposalCanvas(logoImg);
-      }catch(e){
-        toast("Falha ao gerar a imagem");
-        return;
-      }
-      canvas.toBlob(function(pngBlob){
-        if(!pngBlob){ toast("Falha ao gerar a imagem"); return; }
-        var filename = (draft().number || "proposta") + ".png";
-        downloads.save({ filename:filename, data:pngBlob }).then(function(){
-          toast("Imagem baixada — abra e imprima para gerar o PDF");
-        }).catch(function(err){
-          if(err && err.code === "declined") return;
-          toast("Não foi possível baixar a proposta");
-        });
-      }, "image/png");
-    });
-  }
-
   // Avisos antes de baixar/compartilhar. Proposta de projeto conta o escopo marcado e o valor
   // global como "item", além da lista de outros itens.
   function proposalMissingParts(dr){
@@ -8885,33 +8680,7 @@
     ensureFreshNumberIfNeeded();
     saveToHistory();
     scheduleSave();
-    if(!window.claude || typeof window.claude.use !== "function"){
-      // Rodando fora do chat do Claude (arquivo local ou hospedado): sem sandbox, gera o PDF de verdade.
-      exportRealPdf();
-      return;
-    }
-    window.claude.use("downloads").then(function(downloads){
-      if(!downloads){
-        toast("Download indisponível nesta visualização");
-        return;
-      }
-      var dr = draft();
-      var htmlFilename = (dr.number || "proposta") + ".html";
-      downloads.save({ filename:htmlFilename, data:buildStandaloneHtml() }).then(function(){
-        toast("Arquivo baixado — abra e use Ctrl+P > Salvar como PDF");
-      }).catch(function(err){
-        var code = err && err.code;
-        if(code === "extension_not_enabled" || code === "rejected_extension"){
-          downloadAsPng(downloads);
-        } else if(code === "declined"){
-          return;
-        } else {
-          toast("Não foi possível baixar a proposta");
-        }
-      });
-    }).catch(function(){
-      toast("Download indisponível nesta visualização");
-    });
+    exportRealPdf();
   }
 
   // ---------- top actions ----------
@@ -8949,7 +8718,7 @@
     d.conditions = emptyConditions();
     d.discount = { type:"percent", value:0 };
     d.taxIncluded = (mode==="cabos");
-    d.taxes = [ defaultTax(mode) ];
+    d.taxes = defaultTaxes(mode);
     d.date = todayISO();
     d.validadeDias = mode==="cabos" ? 10 : 30;
     if(mode === "projeto"){
