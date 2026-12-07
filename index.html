@@ -924,6 +924,34 @@
     #pn-new{display:none;}
   }
 
+  /* blocos em cartões (como no DocVolt): cada grupo da proposta e de "Empresa e ajustes" é um cartão branco sobre fundo cinza */
+  .form-panel.cards{background:var(--paper); gap:14px;}
+  .form-panel.cards > .steps-row{margin-bottom:0;}
+  .form-panel.cards > details.fold,
+  .form-panel.cards > details.sec-card,
+  .form-panel.cards > details.sec-card:not([open]),
+  .form-panel.cards > .field-group[data-panel="itens"],
+  .form-panel.cards > .field-group[data-panel="empresa"]{
+    background:var(--paper-raised); border:1px solid var(--line); border-radius:14px; padding:14px 16px 16px; margin:0; gap:14px;
+    box-shadow:0 1px 2px rgba(20,30,40,.04);
+  }
+  .form-panel.cards > details.fold:not([open]), .form-panel.cards > details.sec-card:not([open]){padding:13px 16px; gap:0;}
+  .form-panel.cards > .field-group > legend,
+  .form-panel.cards > details.fold > summary.fold-head,
+  .form-panel.cards > details.sec-card > summary{
+    font-size:15px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--ink);
+    border-bottom:0; padding:0; margin:0; align-items:center;
+  }
+  .form-panel.cards > details.fold > summary.fold-head, .form-panel.cards > details.sec-card > summary{margin-bottom:0;}
+  .form-panel.cards > details.fold[open] > summary.fold-head{margin-bottom:-2px;}
+  .form-panel.cards .fold-sum, .form-panel.cards .cond-sum{font-size:12.5px; font-weight:400;}
+  .form-panel.cards details.sec-card .field label{font-size:12.5px; font-weight:600;}
+  :root[data-theme="dark"] .form-panel.cards .field input, :root[data-theme="dark"] .form-panel.cards .field select, :root[data-theme="dark"] .form-panel.cards .field textarea{background:var(--paper);}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .form-panel.cards .field input, :root:not([data-theme="light"]) .form-panel.cards .field select, :root:not([data-theme="light"]) .form-panel.cards .field textarea{background:var(--paper);} }
+  @media (max-width:900px){
+    .form-panel.cards > details.fold, .form-panel.cards > details.sec-card, .form-panel.cards > .field-group[data-panel="itens"], .form-panel.cards > .field-group[data-panel="empresa"]{padding:12px 13px 14px;}
+  }
+
   @media print{
     @page{size:A4; margin:0;}
     .app{height:auto !important; overflow:visible !important;}
@@ -4224,6 +4252,7 @@
     if(panel){
       panel.scrollTop = 0;
       panel.classList.toggle("wide", isManageTab);
+      panel.classList.toggle("cards", !isManageTab);
       if(isManageTab){
         // Nessas abas a prévia já fica oculta, então "recolher o formulário" não faz
         // sentido — e as duas classes juntas (collapsed + wide) brigavam no CSS,
