@@ -1145,6 +1145,108 @@
   .hr-client{display:flex; align-items:center; gap:9px;}
   .hr-client > span:last-child{min-width:0;}
 
+  /* ---- layout v3: Histórico (lista e ficha de acompanhamento) ---- */
+  :root{
+    --i-back:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M19%2012H5M12%2019l-7-7%207-7%22%2F%3E%3C%2Fsvg%3E");
+    --i-bell:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M18%208a6%206%200%200%200-12%200c0%207-3%209-3%209h18s-3-2-3-9M13.7%2021a2%202%200%200%201-3.4%200%22%2F%3E%3C%2Fsvg%3E");
+    --i-clock:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%2F%3E%3Cpath%20d%3D%22M12%207v5l3%202%22%2F%3E%3C%2Fsvg%3E");
+    --i-coin:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%2F%3E%3Cpath%20d%3D%22M12%207v10M9.5%209.5C9.5%208.4%2010.6%208%2012%208s2.5.6%202.5%201.7c0%202.4-5%201.4-5%204%200%201.1%201.1%201.8%202.5%201.8s2.5-.7%202.5-1.8%22%2F%3E%3C%2Fsvg%3E");
+  }
+  .form-panel.wide > .field-group[data-panel="historico"] > legend{display:flex; align-items:center; gap:12px; justify-content:space-between; flex-wrap:wrap; padding-bottom:10px;}
+  .btn-dl{display:inline-flex; align-items:center; gap:7px; font-weight:600;}
+  .btn-dl::before{content:""; width:16px; height:16px; flex:none; background:currentColor; -webkit-mask:var(--i-down) center/contain no-repeat; mask:var(--i-down) center/contain no-repeat;}
+  .hist-searchrow{margin-bottom:12px;}
+  .hist-searchrow #history-search{height:38px; padding:0 12px 0 38px; border-radius:10px; font-size:13.5px; background-color:var(--paper-raised); background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%238A94A0%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%227%22%2F%3E%3Cpath%20d%3D%22M21%2021l-4.3-4.3%22%2F%3E%3C%2Fsvg%3E"); background-repeat:no-repeat; background-position:12px center; background-size:16px;}
+  .hist-searchrow #history-search:focus{outline:0; border-color:var(--accent); box-shadow:0 0 0 3px var(--ring);}
+  .hist-morefilters > summary{height:38px; border-radius:10px; display:inline-flex; align-items:center; font-weight:600;}
+  #hist-summary:not(:empty){display:block; margin:-4px 0 10px;}
+  .form-panel.wide #history-list{background:transparent !important; border:0 !important; box-shadow:none !important; border-radius:0 !important; overflow:visible !important; gap:14px !important;}
+  #history-list > .hist-alert, #history-list > .hist-insights{margin:0;}
+  .hchips{margin:0; gap:8px;}
+  .hchip{height:34px; padding:0 14px; font-size:13px; transition:background .12s,border-color .12s;}
+  .hchip:hover{border-color:var(--accent); color:var(--ink);}
+  .hchip b{display:inline-block; min-width:22px; padding:1px 7px; border-radius:999px; background:var(--line); color:var(--ink-soft); font-size:11.5px; text-align:center; margin-left:8px;}
+  .hchip.on b{background:var(--accent); color:var(--accent-ink);}
+  .hist-table{border-radius:16px; box-shadow:0 1px 2px rgba(16,24,32,.06); overflow:visible;}
+  .hist-row.hist-head{border-radius:16px 16px 0 0;}
+  .hist-alert{border:1px solid var(--line); border-left:4px solid var(--danger); background:var(--paper-raised); border-radius:14px; padding:14px 16px; gap:5px; box-shadow:0 1px 2px rgba(16,24,32,.06);}
+  .hist-alert-t{display:flex; align-items:center; gap:8px; font-size:13.5px;}
+  .hist-alert-t::before{content:""; width:17px; height:17px; flex:none; background:var(--danger); -webkit-mask:var(--i-bell) center/contain no-repeat; mask:var(--i-bell) center/contain no-repeat;}
+  .hist-alert .cli-sub{padding-left:25px; color:var(--ink-soft);}
+  .hist-alert .btn{align-self:flex-start; margin:6px 0 0 25px;}
+  .hist-insights{background:var(--paper-raised); border:1px solid var(--line); border-radius:14px; padding:14px 16px; line-height:1.7; box-shadow:0 1px 2px rgba(16,24,32,.06);}
+  .hist-ins-t{display:flex; align-items:center; gap:8px; font-weight:700; font-size:13.5px; color:var(--ink); margin-bottom:4px;}
+  .hist-ins-t::before{content:""; width:17px; height:17px; flex:none; background:var(--accent); -webkit-mask:var(--i-trend) center/contain no-repeat; mask:var(--i-trend) center/contain no-repeat;}
+  .hist-ins-r{padding-left:25px;}
+  .hist-ins-r b{color:var(--ink);}
+  .hist-empty{background:var(--paper-raised); border:1px dashed var(--line-strong); border-radius:14px; padding:22px; text-align:center;}
+  .hist-showmore{align-self:center;}
+
+  /* ficha de acompanhamento */
+  .trk{display:flex; flex-direction:column; gap:14px;}
+  .trk-back{align-self:flex-start; display:inline-flex; align-items:center; gap:7px; height:34px; padding:0 12px; margin:0; color:var(--ink-soft); font-weight:600; border:1px solid var(--line-strong); background:var(--paper-raised); border-radius:10px;}
+  .trk-back:hover{color:var(--ink); border-color:var(--accent);}
+  .trk-back::before{content:""; width:16px; height:16px; flex:none; background:currentColor; -webkit-mask:var(--i-back) center/contain no-repeat; mask:var(--i-back) center/contain no-repeat;}
+  .trk-box{background:var(--paper-raised); border:1px solid var(--line); border-radius:16px; padding:16px 18px; box-shadow:0 1px 2px rgba(16,24,32,.06);}
+  .trk-hd{display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
+  .trk-hd .av{width:46px; height:46px; font-size:18px;}
+  .trk-hd .who{flex:1; min-width:200px;}
+  .trk-hd .cli-name{font-size:17px; font-weight:700; color:var(--ink);}
+  .trk-hd .cli-sub{margin-top:2px;}
+  .trk-cards{display:grid; grid-template-columns:repeat(auto-fit, minmax(190px,1fr)); gap:12px; margin:0;}
+  .trk-card{display:flex; align-items:center; gap:13px; border:1px solid var(--line); border-radius:16px; padding:14px 16px; background:var(--paper-raised); box-shadow:0 1px 2px rgba(16,24,32,.06);}
+  .trk-ic{width:40px; height:40px; border-radius:11px; background:var(--accent-s); color:var(--accent); display:grid; place-items:center; flex:none;}
+  .trk-ic::before{content:""; width:21px; height:21px; background:currentColor; -webkit-mask:var(--ic) center/contain no-repeat; mask:var(--ic) center/contain no-repeat;}
+  .trk-card.rec .trk-ic{background:var(--good-bg); color:var(--good);}
+  .trk-card.rem.zero .trk-ic{background:var(--good-bg); color:var(--good);}
+  .trk-card small{display:block; font-size:12px; color:var(--ink-soft); font-weight:600; margin-bottom:1px;}
+  .trk-card b{font-size:20px; font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums; letter-spacing:-.01em;}
+  .trk-prog{display:flex; align-items:center; gap:12px; margin-top:0;}
+  .trk-prog .trk-bar{flex:1;}
+  .trk-prog b{font-size:13px; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .trk-bar{height:10px; background:var(--line); border-radius:999px; overflow:hidden;}
+  .trk-bar > i{border-radius:999px; background:var(--good); transition:width .3s;}
+  .trk-pill{display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; padding:3px 11px; border-radius:999px; white-space:nowrap; border:0;}
+  .trk-pill::before{content:""; width:6px; height:6px; border-radius:50%; background:currentColor; flex:none;}
+  .trk-pill.warn{background:var(--accent-s); color:var(--accent); border:0;}
+  .trk-pill.mut{background:var(--line); color:var(--ink-soft); border:0;}
+  .trk-sec{display:flex; align-items:center; gap:9px; font-size:15px; font-weight:700; color:var(--ink); margin:0 0 12px;}
+  .trk-sec::before{content:""; width:19px; height:19px; flex:none; background:var(--accent); -webkit-mask:var(--ic, var(--i-list)) center/contain no-repeat; mask:var(--ic, var(--i-list)) center/contain no-repeat;}
+  .trk-sec.parc{--ic:var(--i-wallet);} .trk-sec.etp{--ic:var(--i-check);} .trk-sec.adj{--ic:var(--i-pct);}
+  .trk-row{display:grid; grid-template-columns:minmax(0,1.4fr) 112px 150px minmax(0,1fr) 190px; padding:10px 10px; gap:12px; font-size:13px; border-top:1px solid var(--line);}
+  .trk-row > span:nth-child(5){text-align:right;}
+  .trk-row.trk-head{background:var(--paper); border:0; border-radius:8px; padding:7px 10px; margin-bottom:2px;}
+  .trk-row > span:nth-child(2){font-weight:700; font-variant-numeric:tabular-nums;}
+  .trk-row.trk-head > span:nth-child(2){font-weight:700;}
+  .trk-row input[type="date"]{height:34px; padding:0 8px; border-radius:8px; font-size:13px;}
+  .trk-row input[type="date"]:focus{outline:0; border-color:var(--accent); box-shadow:0 0 0 3px var(--ring);}
+  .trk-pays{margin:0 0 8px 10px; padding:8px 12px; background:var(--paper); border-radius:8px; gap:5px; font-size:12px;}
+  .trk-steps{display:flex; flex-direction:column;}
+  .trk-step{position:relative; display:flex; align-items:center; gap:14px; padding:0 0 18px; font-size:13.5px; color:var(--ink-soft);}
+  .trk-step:last-child{padding-bottom:0;}
+  .trk-step::before{content:""; position:absolute; left:11px; top:28px; bottom:2px; width:2px; background:var(--line-strong);}
+  .trk-step:last-child::before{display:none;}
+  .trk-step.ok::before{background:var(--good);}
+  .trk-step .dot{width:24px; height:24px; margin:0; display:grid; place-items:center; background:var(--paper-raised); border:2px solid var(--line-strong); position:relative; z-index:1;}
+  .trk-step.ok .dot{background:var(--good); border-color:var(--good);}
+  .trk-step.ok .dot::after{content:""; width:13px; height:13px; background:#fff; -webkit-mask:var(--i-check) center/contain no-repeat; mask:var(--i-check) center/contain no-repeat;}
+  .trk-step.next .dot{border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-s);}
+  .trk-step.next .tt, .trk-step.ok .tt{color:var(--ink); font-weight:600;}
+  .trk-step .tt{flex:1; min-width:0;}
+  .trk-step .when{margin-left:auto; display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:flex-end; color:var(--ink-soft); font-size:12.5px; text-align:right;}
+  .trk-adj{font-size:13px; color:var(--ink-soft); padding:7px 0; border-top:1px solid var(--line);}
+  .trk-adj:first-of-type{border-top:0;}
+  .trk-note{font-size:12.5px; color:var(--ink-soft); line-height:1.55; padding:2px 4px;}
+  @media (max-width:760px){
+    .trk-box{padding:14px;}
+    .trk-row, .trk-row.trk-head{grid-template-columns:1fr 1fr;}
+    .trk-row > span:nth-child(2){text-align:right;}
+    .trk-row > span:nth-child(5){grid-column:1/-1;}
+    .trk-row > span:nth-child(5) .btn{width:100%;}
+    .trk-step{align-items:flex-start;}
+    .trk-step .when{flex-direction:column; align-items:flex-end; gap:6px;}
+  }
+
   @media print{
     @page{size:A4; margin:0;}
     .app{height:auto !important; overflow:visible !important;}
@@ -1526,7 +1628,7 @@
       </div>
 
       <div class="field-group" data-panel="historico">
-        <legend><span id="lbl-history-legend">Histórico de propostas</span> <button type="button" class="btn-ghost btn-sm" id="btn-export-history-csv">Exportar (CSV)</button></legend>
+        <legend><span id="lbl-history-legend">Histórico de propostas</span> <button type="button" class="btn btn-soft btn-sm btn-dl" id="btn-export-history-csv">Exportar CSV</button></legend>
         <div class="hist-searchrow">
           <input id="history-search" type="search" placeholder="Buscar por cliente, CNPJ/CPF, número, assunto, obra ou produto…" aria-label="Buscar no histórico">
           <details class="hist-morefilters" id="hist-morefilters">
@@ -6844,10 +6946,10 @@
         o += '<div class="cli-sub">'+escapeHtml(hh.number)+' · '+escapeHtml(hh.draft.client.name || "Sem cliente")+' · '+(fi.kind === "today" ? "hoje" : "atrasado "+fi.days+(fi.days > 1 ? " dias" : " dia"))+'</div>';
       });
       if(late.length > 5) o += '<div class="cli-sub">…e mais '+(late.length - 5)+'</div>';
-      o += '<button type="button" class="btn-ghost btn-sm hist-onlyfollow" style="padding:0; align-self:flex-start; margin-top:2px;">'+(historyFilters.follow ? "Mostrar todas as propostas" : "Ver só essas")+'</button>';
+      o += '<button type="button" class="btn btn-soft btn-sm hist-onlyfollow">'+(historyFilters.follow ? "Mostrar todas as propostas" : "Ver só essas")+'</button>';
     }
     if(soon.length){
-      o += '<div class="hist-alert-t" style="margin-top:'+(late.length ? 8 : 0)+'px;">Vencem em até 3 dias ('+soon.length+')</div>';
+      o += '<div class="hist-alert-t" style="margin-top:'+(late.length ? 12 : 0)+'px;">Vencem em até 3 dias ('+soon.length+')</div>';
       soon.slice(0, 5).forEach(function(hh){
         o += '<div class="cli-sub">'+escapeHtml(hh.number)+' · '+escapeHtml(hh.draft.client.name || "Sem cliente")+' · vence em '+dateBR(expiryISO(hh.draft))+'</div>';
       });
@@ -6876,7 +6978,7 @@
       var net = mgs.reduce(function(s, m){ return s + m.net; }, 0), mar = mgs.reduce(function(s, m){ return s + m.margin; }, 0);
       rows.push('Margem das vendas com custo informado ('+mgs.length+' de '+sold.length+'): <b>'+(net > 0 ? fmtNum(mar / net * 100, 1) : '0')+'%</b> · '+fmtBRL(mar));
     }
-    return '<div class="hist-insights">'+rows.map(function(r){ return '<div>'+r+'</div>'; }).join('')+'</div>';
+    return '<div class="hist-insights"><div class="hist-ins-t">Resumo das propostas</div>'+rows.map(function(r){ return '<div class="hist-ins-r">'+r+'</div>'; }).join('')+'</div>';
   }
 
 
@@ -6941,7 +7043,9 @@
     var trackEntry = trackOpenId ? findHistoryEntry(trackOpenId) : null;
     if(trackEntry && !(trackEntry.status === "vendida" && trackEntry.mode === "projeto" && trackEntry.mode === state.mode)) { trackEntry = null; trackOpenId = null; }
     ["history-search","hist-filters","hist-morefilters"].forEach(function(id){ var el = document.getElementById(id); if(el) el.style.display = trackEntry ? "none" : ""; });
+    var srow = document.querySelector(".hist-searchrow"); if(srow) srow.style.display = trackEntry ? "none" : "";
     var hfc = document.getElementById("hf-count"); if(hfc){ var nf = ["from","to","min","max"].filter(function(k){ return historyFilters[k] !== ""; }).length + (historyFilters.follow ? 1 : 0); hfc.textContent = nf ? String(nf) : ""; }
+    var expBtn = document.getElementById("btn-export-history-csv"); if(expBtn) expBtn.style.display = trackEntry ? "none" : "";
     if(trackEntry){ container.innerHTML = renderTrackFicha(trackEntry); return; }
     var sumEl = document.getElementById("hist-summary");
     if(sumEl){
@@ -7103,53 +7207,57 @@
     return '<div class="barra" title="'+pctRec+'% recebido"><span style="width:'+pctRec+'%"></span></div><div style="font-size:11.5px; margin-top:4px; color:var(--ink-soft);">Recebido <b>' + fmtBRL(s.received) + '</b> de ' + fmtBRL(s.contracted) + ' · falta <b>' + fmtBRL(s.remaining) + '</b> ' + trkPill(st.text, st.kind) + '</div>';
   }
   function stepHtml(cls, title, when, btn){
-    return '<div class="trk-step ' + cls + '"><span class="dot"></span><div style="flex:1;">' + escapeHtml(title) + '</div><div class="when">' + when + (btn ? ' ' + btn : '') + '</div></div>';
+    return '<div class="trk-step ' + cls + '"><span class="dot"></span><div class="tt">' + escapeHtml(title) + '</div><div class="when">' + (when ? '<span>' + when + '</span>' : '') + (btn || '') + '</div></div>';
   }
   function renderTrackFicha(hh){
     if(!hh.track){ ensureTrack(hh); scheduleSave(); }
     var tr = hh.track, sum = trackSummary(hh), st = trackStatus(hh), s = trackSteps(hh), dr = hh.draft, hid = escapeHtml(hh.id);
-    var h = '<div class="trk"><button type="button" class="btn-ghost btn-sm trk-back" style="padding:0; margin-bottom:8px;">← Voltar ao histórico</button>';
-    h += '<div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:flex-start;"><div><div class="cli-name" style="font-size:15px;">' + escapeHtml(hh.number) + ' · ' + escapeHtml((dr.client && dr.client.name) || "Sem cliente") + '</div>' +
+    var cname = (dr.client && dr.client.name) || "Sem cliente";
+    var h = '<div class="trk"><button type="button" class="btn-ghost btn-sm trk-back">Voltar ao histórico</button>';
+    h += '<div class="trk-box trk-hd"><span class="av">' + escapeHtml(avatarInitial(cname)) + '</span><div class="who"><div class="cli-name">' + escapeHtml(hh.number) + ' · ' + escapeHtml(cname) + '</div>' +
       '<div class="cli-sub">' + escapeHtml(dr.subject || "Projeto") + ' · ' + revLabel(dr) + ' · vendida em ' + dateBR(hh.soldAt || hh.savedAt) + '</div></div>' + trkPill(st.text, st.kind) + '</div>';
-    h += '<div class="trk-cards"><div class="trk-card"><small>Contratado</small><b>' + fmtBRL(sum.contracted) + '</b></div>' +
-      '<div class="trk-card"><small>Recebido</small><b style="color:var(--good);">' + fmtBRL(sum.received) + '</b></div>' +
-      '<div class="trk-card"><small>A receber</small><b style="color:' + (sum.remaining > 0 ? 'var(--accent)' : 'var(--good)') + ';">' + fmtBRL(sum.remaining) + '</b></div></div>';
-    h += '<div class="trk-bar" role="progressbar" aria-valuenow="' + sum.pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + sum.pct + '%;"></i></div><div class="cli-sub" style="margin:4px 0 0;">' + sum.pct + '% recebido' + (sum.over > 0 ? ' · <span style="color:var(--danger);">recebido ' + fmtBRL(sum.over) + ' a mais que o contratado</span>' : '') + '</div>';
+    h += '<div class="trk-cards"><div class="trk-card"><span class="trk-ic" style="--ic:var(--i-file);"></span><div><small>Contratado</small><b>' + fmtBRL(sum.contracted) + '</b></div></div>' +
+      '<div class="trk-card rec"><span class="trk-ic" style="--ic:var(--i-check);"></span><div><small>Recebido</small><b style="color:var(--good);">' + fmtBRL(sum.received) + '</b></div></div>' +
+      '<div class="trk-card rem' + (sum.remaining > 0 ? '' : ' zero') + '"><span class="trk-ic" style="--ic:var(--i-clock);"></span><div><small>A receber</small><b style="color:' + (sum.remaining > 0 ? 'var(--accent)' : 'var(--good)') + ';">' + fmtBRL(sum.remaining) + '</b></div></div></div>';
+    h += '<div class="trk-box"><div class="trk-prog"><div class="trk-bar" role="progressbar" aria-valuenow="' + sum.pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + sum.pct + '%;"></i></div><b>' + sum.pct + '% recebido</b></div>' +
+      (sum.over > 0 ? '<div class="cli-sub" style="margin-top:6px; color:var(--danger);">Recebido ' + fmtBRL(sum.over) + ' a mais que o contratado</div>' : '');
     var pctSum = (tr.parcels || []).filter(function(p){ return !p.legacy; }).reduce(function(a, p){ return a + (Number(p.pct) || 0); }, 0);
-    if(Math.abs(pctSum - 100) > 0.01 && (dr.payment && dr.payment.parcels && dr.payment.parcels.length)) h += '<div class="hint" style="color:var(--danger); margin-top:6px;">As parcelas da proposta somam ' + fmtNum(pctSum, 2) + '%, e não 100%. O saldo foi ajustado na última parcela; corrija na aba Condições.</div>';
-    h += '<div class="trk-sec">Parcelas</div><div class="trk-row trk-head"><span>Quando</span><span>Valor</span><span>Previsão</span><span>Situação</span><span></span></div>';
+    if(Math.abs(pctSum - 100) > 0.01 && (dr.payment && dr.payment.parcels && dr.payment.parcels.length)) h += '<div class="hint" style="color:var(--danger); margin-top:8px;">As parcelas da proposta somam ' + fmtNum(pctSum, 2) + '%, e não 100%. O saldo foi ajustado na última parcela; corrija na aba Condições.</div>';
+    h += '</div>';
+    h += '<div class="trk-box"><div class="trk-sec parc">Parcelas</div><div class="trk-row trk-head"><span>Quando</span><span>Valor (R$)</span><span>Previsão</span><span>Situação</span><span></span></div>';
     (tr.parcels || []).forEach(function(p, i){
       var ps = parcelStatus(p);
       h += '<div class="trk-row"><span>' + escapeHtml(p.label) + (p.legacy ? ' <span class="cli-sub">(parcela que saiu da proposta, com recebimento)</span>' : '') + '</span><span>' + fmtBRL(p.amount) + '</span>' +
         '<span><input type="date" class="trk-due" data-pi="' + i + '" value="' + escapeHtml(p.due || "") + '" aria-label="Previsão de recebimento"></span><span>' + trkPill(ps.text, ps.kind) + '</span>' +
-        '<span>' + (ps.rem > 0 ? '<button type="button" class="btn btn-sm trk-pay" data-pi="' + i + '">Registrar recebimento</button>' : '') + '</span></div>';
+        '<span>' + (ps.rem > 0 ? '<button type="button" class="btn btn-soft btn-sm trk-pay" data-pi="' + i + '">Registrar recebimento</button>' : '') + '</span></div>';
       if((p.payments || []).length){
         h += '<div class="trk-pays">' + p.payments.map(function(x){
           var m = labelOf(PAY_METHODS, x.method);
           return '<div class="' + (x.voided ? 'void' : '') + '">' + dateBR(x.at) + ' · ' + fmtBRL(x.amount) + (m ? ' · ' + escapeHtml(m) : '') + (x.note ? ' — ' + escapeHtml(x.note) : '') +
             (x.voided ? ' <span style="text-decoration:none; display:inline-block; color:var(--danger);">(anulado em ' + dateBR(x.voidAt) + ': ' + escapeHtml(x.voidReason || "") + ')</span>'
-              : ' <button type="button" class="btn-ghost btn-sm trk-void" data-pi="' + i + '" data-pid="' + escapeHtml(x.id) + '" style="padding:0 4px; font-size:11.5px;">Anular</button>') + '</div>';
+              : ' <button type="button" class="btn-ghost btn-sm trk-void" data-pi="' + i + '" data-pid="' + escapeHtml(x.id) + '" style="padding:0 6px; height:22px; font-size:11.5px;">Anular</button>') + '</div>';
         }).join("") + '</div>';
       }
     });
-    h += '<div class="trk-sec">Etapas</div>';
+    h += '</div>';
+    h += '<div class="trk-box"><div class="trk-sec etp">Etapas</div><div class="trk-steps">';
     var nextSet = false;
     function cls(done){ if(done) return "ok"; if(!nextSet){ nextSet = true; return "next"; } return ""; }
-    h += stepHtml(cls(!!s.aceite), "Aceite da proposta", s.aceite ? dateBR(s.aceite) : "pendente",
-      '<button type="button" class="btn-ghost btn-sm trk-accept" style="padding:0 4px;">' + (s.aceite ? 'Editar' : 'Registrar aceite') + '</button>');
+    function act(c, done, t1, t2){ return '<button type="button" class="' + (done ? 'btn-ghost btn-sm ' : 'btn btn-soft btn-sm ') + c + '">' + (done ? t1 : t2) + '</button>'; }
+    h += stepHtml(cls(!!s.aceite), "Aceite da proposta", s.aceite ? dateBR(s.aceite) : "pendente", act("trk-accept", !!s.aceite, "Editar", "Registrar aceite"));
     h += stepHtml(cls(!!s.p1At), "Parcela inicial recebida", s.p1At ? dateBR(s.p1At) : (s.first ? "falta receber " + fmtBRL(s.first.rem) : "—"), "");
-    h += stepHtml(cls(!!s.info), "Informações e documentos recebidos", s.info ? dateBR(s.info) : "falta receber",
-      '<button type="button" class="btn-ghost btn-sm trk-info" style="padding:0 4px;">' + (s.info ? 'Editar' : 'Marcar como recebidas') + '</button>');
+    h += stepHtml(cls(!!s.info), "Informações e documentos recebidos", s.info ? dateBR(s.info) : "falta receber", act("trk-info", !!s.info, "Editar", "Marcar como recebidas"));
     h += stepHtml(cls(!!s.start), "Início da elaboração", s.start ? dateBR(s.start) : "depois das três etapas acima", "");
     h += stepHtml(cls(!!s.delivered), "Entrega do projeto", s.delivered ? dateBR(s.delivered) : (s.pred ? "prevista " + dateBR(s.pred) + " (" + s.days + " dias " + s.unit + ")" : (s.days ? "prazo: " + s.days + " dias " + s.unit + " após o início" : "sem prazo definido")),
-      '<button type="button" class="btn-ghost btn-sm trk-delivered" style="padding:0 4px;">' + (s.delivered ? 'Editar' : 'Marcar como entregue') + '</button>');
+      act("trk-delivered", !!s.delivered, "Editar", "Marcar como entregue"));
     h += stepHtml(cls(!!s.finalAt), "Parcela final recebida", s.finalAt ? dateBR(s.finalAt) : (s.last ? "falta receber " + fmtBRL(s.last.rem) : "—"), "");
+    h += '</div></div>';
     if((tr.adjustments || []).length){
-      h += '<div class="trk-sec">Alterações no valor contratado</div>' + tr.adjustments.map(function(a){
-        return '<div class="cli-sub">' + dateBR(a.at) + ' — de ' + fmtBRL(a.from) + ' para ' + fmtBRL(a.to) + ' (revisão rev' + String(a.rev || 0).padStart(2, "0") + ')</div>';
-      }).join("");
+      h += '<div class="trk-box"><div class="trk-sec adj">Alterações no valor contratado</div>' + tr.adjustments.map(function(a){
+        return '<div class="trk-adj">' + dateBR(a.at) + ' — de ' + fmtBRL(a.from) + ' para ' + fmtBRL(a.to) + ' (revisão rev' + String(a.rev || 0).padStart(2, "0") + ')</div>';
+      }).join("") + '</div>';
     }
-    h += '<div class="hint" style="margin-top:14px; line-height:1.5;">O prazo de entrega só começa a contar depois do aceite, da parcela inicial e das informações, como diz a cláusula da proposta. Dias úteis consideram segunda a sexta (feriados não entram na conta).</div></div>';
+    h += '<div class="trk-note">O prazo de entrega só começa a contar depois do aceite, da parcela inicial e das informações, como diz a cláusula da proposta. Dias úteis consideram segunda a sexta (feriados não entram na conta).</div></div>';
     return h;
   }
   function trkEntry(hid){ var hh = findHistoryEntry(hid); return (hh && hh.track) ? hh : null; }
