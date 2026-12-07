@@ -863,6 +863,10 @@
   .side-user{color:var(--nav-sub);}
   .side-logout{color:var(--nav-tx);} .side-logout:hover{background:rgba(229,120,114,.16); color:#F2B1AC;}
   .backup-bar{background:rgba(229,120,114,.12); border-color:rgba(229,120,114,.4); color:var(--nav-tx);}
+  .side-two{display:flex; flex-direction:column; gap:1px; line-height:1.25;}
+  .side-sub{font-size:11.5px; font-weight:400; color:var(--nav-sub); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .side-tab[aria-selected="true"] .side-sub{color:#B5C0C8;}
+  .side-sub.warn{color:#F0B27A;}
   .rec-list{display:flex; flex-direction:column; gap:0;}
   .rec{display:block; width:100%; text-align:left; border:0; background:none; color:var(--nav-sub); padding:6px 11px; border-radius:8px; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer;}
   .rec:hover{color:#fff; background:rgba(255,255,255,.07);}
@@ -922,6 +926,7 @@
     .pn-kpis{grid-template-columns:1fr 1fr; gap:8px;}
     .pn-kpi{padding:11px 12px;} .pn-kpi b{font-size:20px;}
     #pn-new{display:none;}
+    .side-sub{display:none;}
   }
 
   /* blocos em cartões (como no DocVolt): cada grupo da proposta e de "Empresa e ajustes" é um cartão branco sobre fundo cinza */
@@ -1016,7 +1021,7 @@
     <nav class="side-tabs" role="tablist" aria-label="Menu principal">
       <div class="side-group">Trabalho</div>
       <button type="button" class="side-tab" id="tab-btn-painel" data-tab="painel" role="tab" aria-selected="false"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span class="side-lbl">Painel</span></button>
-      <button type="button" class="side-tab" id="tab-btn-proposta" data-tab="proposta" role="tab" aria-selected="true"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg><span class="side-lbl">Proposta em andamento</span></button>
+      <button type="button" class="side-tab" id="tab-btn-proposta" data-tab="proposta" role="tab" aria-selected="true"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg><span class="side-lbl side-two"><span class="side-main">Proposta</span><small class="side-sub" id="side-prop-sub"></small></span></button>
       <button type="button" class="side-tab" id="tab-btn-historico" data-tab="historico" role="tab" aria-selected="false"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span class="side-lbl">Histórico</span><span class="tab-badge" id="hist-badge" hidden></span></button>
       <button type="button" class="side-tab" id="tab-btn-clientes" data-tab="clientes" role="tab" aria-selected="false"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18.5 14.4A5 5 0 0 1 21.5 19v1"/></svg><span class="side-lbl">Clientes</span><span class="tab-count" id="cli-count"></span></button>
       <div class="side-group">Cadastros</div>
@@ -3987,6 +3992,13 @@
       b.title = ok ? labels[i] + ": completa" : labels[i] + " — falta: " + miss.join(", ");
       var num = b.querySelector("i"); if(num) num.textContent = (idx >= 0 && i !== idx && ok) ? "✓" : (idx >= 0 && i < idx ? "!" : String(i + 1));
     });
+    var sp = document.getElementById("side-prop-sub");
+    if(sp){
+      var dd = draft(), nm = (dd.client && dd.client.name || "").trim(), npd = 0;
+      for(var q2 = 0; q2 < 3; q2++) npd += stepIssues(q2).length;
+      sp.textContent = (dd.number || "") + " · " + (nm || "sem cliente");
+      sp.title = npd ? npd + (npd > 1 ? " pendências" : " pendência") + " para emitir" : "Pronta para emitir";
+    }
     var fp = document.getElementById("foot-pend");
     if(fp){
       fp.hidden = idx < 0;
