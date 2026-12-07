@@ -749,6 +749,19 @@
   .fold-sum{margin-left:auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12.5px; font-weight:500; letter-spacing:0; text-transform:none; color:var(--ink-soft);}
   details.fold[open] .fold-sum{display:none;}
   details.fold:not([open]){gap:0;}
+  /* formulário: campos com fundo próprio e borda firme (o cinza parecia desabilitado), linhas mais espaçadas, endereço sem caixa dentro de caixa */
+  .field input, .field select, .field textarea{background:var(--paper-raised);}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .field input, :root:not([data-theme="light"]) .field select, :root:not([data-theme="light"]) .field textarea{background:var(--paper);} }
+  :root[data-theme="dark"] .field input, :root[data-theme="dark"] .field select, :root[data-theme="dark"] .field textarea{background:var(--paper);}
+  .field input:focus, .field select:focus, .field textarea:focus{outline:2px solid var(--accent); outline-offset:-1px; border-color:var(--accent);}
+  details.fold[open]{gap:16px;}
+  details.fold[open]::details-content{display:flex; flex-direction:column; gap:16px;}   /* navegadores novos põem o conteúdo num invólucro: o espaçamento precisa ir nele */
+  details.fold > summary.fold-head{margin-bottom:-4px;}
+  .addr-box{background:none; border:0; padding:0; gap:12px;}
+  .addr-box .field label, .addr-box .label-row label{font-weight:600; font-size:12.5px; color:var(--ink-soft);}
+  .addr-box .field input, .addr-box .field select{background:var(--paper-raised);}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .addr-box .field input, :root:not([data-theme="light"]) .addr-box .field select{background:var(--paper);} }
+  :root[data-theme="dark"] .addr-box .field input, :root[data-theme="dark"] .addr-box .field select{background:var(--paper);}
   /* histórico em tabela */
   .hist-searchrow{display:flex; gap:8px; align-items:center;}
   .hist-searchrow #history-search{flex:1; min-width:0; padding:8px 10px; border:1px solid var(--line-strong); border-radius:8px; background:var(--paper); color:var(--ink);}
