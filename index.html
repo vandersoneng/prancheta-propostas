@@ -488,6 +488,8 @@
   .hist-filters{display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;}
   .hist-filters .field{flex:1 1 112px; min-width:100px;}
   .hist-filters .field label{font-size:11.5px;}
+  .ps-line{font-size:13px; padding:2px 0 8px; color:var(--ink-soft); line-height:1.5;}
+  .ps-line b{color:var(--ink);}
   .mg-row{display:flex; justify-content:space-between; gap:12px; font-size:12.5px; padding:2px 0; color:var(--ink-soft);}
   .mg-row b{color:var(--ink);}
   .mg-row.total{border-top:1px solid var(--line); margin-top:4px; padding-top:6px; font-size:13.5px;}
@@ -1459,11 +1461,10 @@
 
       <details class="field-group fold" data-panel="proposta" data-mode="projeto" data-fold="abertura">
         <summary class="fold-head"><span class="fold-t">Texto de abertura</span><span class="fold-sum" data-fold-sum="abertura"></span></summary>
-        <div class="field"><label for="f-intro">Texto (opcional)</label><textarea id="f-intro" placeholder="Em branco: o texto é montado sozinho com os dados acima."></textarea></div>
+        <label class="checkbox-field"><input type="checkbox" id="f-intro-manual"> Escrever o texto manualmente</label>
+        <div class="field" id="wrap-intro" style="display:none;"><label for="f-intro">Texto de abertura</label><textarea id="f-intro" placeholder="Escreva o texto. Os marcadores entre chaves ({objeto}, {local_endereco}…) são trocados pelos dados da proposta."></textarea></div>
         <div class="hint" id="intro-hint"></div>
         <div style="display:flex; gap:14px; flex-wrap:wrap;">
-          <button type="button" class="btn-ghost btn-sm" id="btn-intro-auto" style="padding:0;">Voltar ao texto automático</button>
-          <button type="button" class="btn-ghost btn-sm" id="btn-intro-template" style="padding:0;">Gerar texto para editar</button>
           <button type="button" class="btn-ghost btn-sm" id="btn-intro-new" style="padding:0; display:none;">Atualizar para o texto novo</button>
         </div>
       </details>
@@ -1482,6 +1483,11 @@
         <div class="hint" id="scope-hint"></div>
       </div>
 
+      <details class="field-group sec-card" data-panel="itens" open>
+        <summary>Resumo do preço</summary>
+        <div class="price-box"></div>
+      </details>
+
       <details class="field-group sec-card" data-panel="itens" id="fg-margin" open>
         <summary>Custo e margem <span class="hint">interno — não sai na proposta</span></summary>
         <div class="field" style="max-width:300px;"><label for="f-extra-cost" title="Custos diretos desta proposta que não estão nos itens: ART/RRT, frete, deslocamento, terceiros">Outros custos diretos (R$)</label><input type="number" min="0" step="0.01" id="f-extra-cost" placeholder="ART/RRT, frete, deslocamento…"></div>
@@ -1499,6 +1505,11 @@
         </div>
         <div class="items-list" id="items-list"></div>
       </div>
+
+      <details class="field-group sec-card" data-panel="condicoes" open>
+        <summary>Resumo do preço</summary>
+        <div class="price-box"></div>
+      </details>
 
       <details class="field-group sec-card cond-card" data-panel="condicoes" data-cond="desc" open>
         <summary>Desconto <span class="cond-sum" data-cond-sum="desc"></span></summary>
@@ -1582,7 +1593,7 @@
         <div class="field"><label for="f-cond-obs-p">Observações adicionais</label><textarea id="f-cond-obs-p"></textarea></div>
       </details>
 
-      <details class="field-group sec-card cond-card" data-panel="condicoes" data-mode="cabos" data-cond="cabmod" open>
+      <details class="field-group sec-card cond-card" data-panel="condicoes" data-cond="cabmod" open>
         <summary>Modelos de condições</summary>
         <div class="field"><label for="f-cond-template">Aplicar modelo salvo</label>
           <select id="f-cond-template"><option value="">Selecione um modelo…</option></select>
@@ -1670,8 +1681,8 @@
       </div>
 
       <div class="field-group" data-panel="lixeira">
-        <legend><span><button type="button" class="btn-ghost btn-sm" id="btn-trash-back" title="Voltar para Empresa e ajustes">← Empresa e ajustes</button> Lixeira <span id="trash-count"></span></span> <button type="button" class="btn-ghost btn-sm" id="btn-trash-empty">Esvaziar lixeira</button></legend>
-        <div class="hint" style="line-height:1.5;">Tudo que é excluído do programa vem para cá e fica guardado até você excluir de vez. "Restaurar" devolve o item ao lugar de onde saiu.</div>
+        <legend><span><button type="button" class="btn-ghost btn-sm" id="btn-trash-back" title="Voltar para Empresa e ajustes">← Empresa e ajustes</button> Lixeira <span id="trash-count"></span></span></legend>
+        <div class="hint" style="line-height:1.5;">Tudo que é excluído do programa vem para cá e fica guardado. "Restaurar" devolve o item ao lugar de onde saiu. Nada é apagado de vez por aqui; para tirar uma proposta ou um cliente da lista sem excluir, use Arquivar.</div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <input id="trash-search" type="search" placeholder="Buscar na lixeira…" aria-label="Buscar na lixeira" style="flex:1 1 220px; padding:8px 10px; border:1px solid var(--line-strong); border-radius:8px; background:var(--paper); color:var(--ink);">
           <select id="trash-kind" aria-label="Tipo de item" style="padding:8px 10px; border:1px solid var(--line-strong); border-radius:8px; background:var(--paper); color:var(--ink);"></select>
@@ -1719,6 +1730,15 @@
         </div>
         <div class="field" style="max-width:200px;"><label for="f-company-pix-city">Cidade (para o Pix)</label><input id="f-company-pix-city" placeholder="Ex.: CAMETA" maxlength="15"></div>
         <div style="font-size:11.5px; color:var(--ink-faint); line-height:1.4;">Preenchendo a chave, todo PDF de proposta passa a incluir um QR Code Pix com o valor já preenchido. Deixe em branco para não incluir.</div>
+      </div>
+
+      <div class="field-group" data-panel="empresa">
+        <legend>Prazo de retorno ao cliente</legend>
+        <div class="field-row">
+          <div class="field"><label for="f-company-follow-projeto">Propostas de projeto (dias)</label><input type="number" min="1" max="120" step="1" id="f-company-follow-projeto" placeholder="7"></div>
+          <div class="field"><label for="f-company-follow-cabos">Propostas de cabos (dias)</label><input type="number" min="1" max="120" step="1" id="f-company-follow-cabos" placeholder="7"></div>
+        </div>
+        <div class="hint">Quantos dias depois de emitir ou enviar a proposta o programa avisa que é hora de falar com o cliente. Em branco: 7 dias.</div>
       </div>
 
       <div class="field-group" data-panel="empresa">
@@ -1772,8 +1792,9 @@
         <legend>Salvamento automático</legend>
         <div id="folder-status" style="font-size:12.5px; color:var(--ink-soft); line-height:1.5;">Verificando suporte do navegador…</div>
         <div class="field-row">
-          <button type="button" class="btn btn-sm" id="btn-pick-folder">Escolher pasta</button>
-          <button type="button" class="btn-ghost btn-sm" id="btn-clear-folder">Remover pasta</button>
+          <button type="button" class="btn btn-sm" id="btn-pick-folder">Escolher pasta dos cabos</button>
+          <button type="button" class="btn-ghost btn-sm" id="btn-clear-folder">Remover pasta dos cabos</button>
+          <button type="button" class="btn-ghost btn-sm" id="btn-forget-proj-folders">Esquecer pastas dos projetos</button>
         </div>
       </div>
 
@@ -2848,11 +2869,14 @@
         toast(restore ? "Cliente restaurado" : "Cliente arquivado");
       }});
   }
-  function useClientInDraft(cid){
+  function useClientInDraft(cid, _ok){
     var rec = state.clients.find(function(x){ return x.id === cid; });
     if(!rec) return;
     var dr = draft();
-    if(String(dr.client.name || "").trim() && !sameClientRec(rec, dr.client, rec.kind) && !confirm('Trocar o cliente da proposta aberta ('+dr.client.name+') por "'+rec.name+'"?')) return;
+    if(_ok !== true && String(dr.client.name || "").trim() && !sameClientRec(rec, dr.client, rec.kind)){
+      askYes('Trocar o cliente da proposta aberta ('+dr.client.name+') por "'+rec.name+'"?', function(){ useClientInDraft(cid, true); }, { title:"Trocar o cliente", okLabel:"Trocar" });
+      return;
+    }
     var nc = Object.assign(emptyClient(), { name:rec.name, doc:formatDoc(rec.doc), contact:rec.contact, phone:rec.phone, email:rec.email, address:rec.address });
     if(isObj(rec.addr)) nc.addr = Object.assign(emptyAddr(), rec.addr);
     dr.client = nc;
@@ -2882,7 +2906,7 @@
     box.addEventListener("click", function(e){
       var b;
       if((b = e.target.closest(".cli-prop"))) return openHistoryEntry(b.getAttribute("data-hid"));
-      if((b = e.target.closest(".cli-newprop"))){ newProposal(); useClientInDraft(b.getAttribute("data-cid")); return; }
+      if((b = e.target.closest(".cli-newprop"))){ var cidN = b.getAttribute("data-cid"); newProposal(function(){ useClientInDraft(cidN); }); return; }
       if((b = e.target.closest(".cli-use"))) return useClientInDraft(b.getAttribute("data-cid"));
       if((b = e.target.closest(".cli-edit"))) return editClientDialog(b.getAttribute("data-cid"));
       if((b = e.target.closest(".cli-archive"))) return archiveClientDialog(b.getAttribute("data-cid"), false);
@@ -2929,8 +2953,7 @@
       return '<div class="item-card" data-tid="'+id+'"><div><div class="cli-name">'+escapeHtml(t.label || "(sem nome)")+'</div>' +
         '<div class="cli-sub">'+escapeHtml(TRASH_KINDS[t.kind])+(t.sub ? ' · '+escapeHtml(t.sub) : '')+'</div>' +
         '<div class="cli-sub">Excluído em '+dateBR(t.at)+(t.reason ? ' — '+escapeHtml(t.reason) : '')+'</div></div>' +
-        '<div style="display:flex; gap:6px; flex-wrap:wrap;"><button type="button" class="btn btn-sm trash-restore" data-tid="'+id+'">Restaurar</button>' +
-        '<button type="button" class="btn-ghost btn-sm trash-purge" data-tid="'+id+'">Excluir de vez</button></div></div>';
+        '<div style="display:flex; gap:6px; flex-wrap:wrap;"><button type="button" class="btn btn-sm trash-restore" data-tid="'+id+'">Restaurar</button></div></div>';
     }).join("");
   }
   function refreshAfterTrash(){
@@ -2970,17 +2993,6 @@
     var i2 = state.trash.indexOf(t); if(i2 >= 0) state.trash.splice(i2, 1);
     refreshAfterTrash(); scheduleSave(); toast(msg);
   }
-  function trashPurgeDialog(ids, label){
-    openDialog({ title:"Excluir de vez", okLabel:"Excluir definitivamente",
-      intro:label+" será apagado definitivamente e não dá para desfazer (só restaurando um backup).",
-      fields:[{ id:"c", label:"Digite EXCLUIR para confirmar", required:true }],
-      onOk:function(v){
-        if(String(v.c).trim().toUpperCase() !== "EXCLUIR" || String(v.c).trim() !== "EXCLUIR") return "Digite EXCLUIR, em maiúsculas, para confirmar.";
-        state.trash = state.trash.filter(function(x){ return ids.indexOf(x.id) < 0; });
-        renderTrash(); updateDataSize(); scheduleSave();
-        toast(ids.length === 1 ? "Excluído definitivamente" : ids.length+" itens excluídos definitivamente");
-      }});
-  }
   function attachTrash(){
     var sel = document.getElementById("trash-kind");
     sel.innerHTML = '<option value="">Todos os tipos</option>' + Object.keys(TRASH_KINDS).map(function(k){ return '<option value="'+k+'">'+TRASH_KINDS[k]+'</option>'; }).join("");
@@ -2989,14 +3001,6 @@
     document.getElementById("trash-list").addEventListener("click", function(e){
       var b;
       if((b = e.target.closest(".trash-restore"))) return trashRestore(b.getAttribute("data-tid"));
-      if((b = e.target.closest(".trash-purge"))){
-        var tid = b.getAttribute("data-tid"), t = state.trash.find(function(x){ return x.id === tid; });
-        if(t) trashPurgeDialog([tid], '"'+(t.label || "Este item")+'"');
-      }
-    });
-    document.getElementById("btn-trash-empty").addEventListener("click", function(){
-      if(!state.trash.length){ toast("A lixeira já está vazia"); return; }
-      trashPurgeDialog(state.trash.map(function(x){ return x.id; }), "Os "+state.trash.length+" itens da lixeira");
     });
     renderTrash();
   }
@@ -3332,6 +3336,28 @@
     if(window.__qa_native){ if(window.confirm(msg)) yes(); return; }
     openDialog({ title:o.title || "Confirmar", intro:msg, okLabel:o.okLabel || "Confirmar", fields:[], onOk:function(){ yes(); } });
   }
+  // Pergunta de texto (substitui prompt). Nos testes (window.__qa_native) continua usando prompt.
+  // o: { title, intro, label, value, okLabel, required, placeholder, nativeMsg, validate(txt) -> mensagem de erro }
+  function askText(o, cb){
+    if(window.__qa_native){
+      var v = window.prompt(o.nativeMsg || o.label || o.title || "", o.value || "");
+      if(v === null) return;
+      cb(String(v)); return;
+    }
+    openDialog({ title:o.title || "Informe", intro:o.intro, okLabel:o.okLabel || "OK",
+      fields:[{ id:"v", label:o.label || "", value:o.value, required:!!o.required, placeholder:o.placeholder }],
+      onOk:function(v){
+        var r = o.validate ? o.validate(v.v) : null;
+        if(typeof r === "string" && r) return r;
+        cb(v.v);
+      } });
+  }
+  // Aviso com um botão só (substitui alert). Nos testes continua usando alert.
+  function showInfo(msg, o){
+    o = o || {};
+    if(window.__qa_native){ window.alert(msg); return; }
+    openDialog({ title:o.title || "Aviso", intro:msg, okLabel:"Entendi", noCancel:true, fields:[], onOk:function(){} });
+  }
   function openDialog(opts){
     closeDialog();
     var back = document.createElement("div");
@@ -3349,14 +3375,15 @@
       }
       html += '<div class="field"><label for="'+id+'">'+lab+'</label>'+ctl+'</div>';
     });
-    html += '<div class="dlg-err" id="dlg-err" role="alert" hidden></div><div class="dlg-actions"><button type="button" class="btn-ghost btn-sm" id="dlg-cancel">Cancelar</button><button type="submit" class="btn btn-primary btn-sm" id="dlg-ok">'+escapeHtml(opts.okLabel||"Salvar")+'</button></div></form>';
+    html += '<div class="dlg-err" id="dlg-err" role="alert" hidden></div><div class="dlg-actions">'+(opts.noCancel ? '' : '<button type="button" class="btn-ghost btn-sm" id="dlg-cancel">'+escapeHtml(opts.cancelLabel||"Cancelar")+'</button>')+'<button type="submit" class="btn btn-primary btn-sm" id="dlg-ok">'+escapeHtml(opts.okLabel||"Salvar")+'</button></div></form>';
     back.innerHTML = html;
     document.body.appendChild(back);
     var form = back.querySelector("form"), err = back.querySelector("#dlg-err"), openedEpoch = stateEpoch;
     closeDialog._esc = function(e){ if(e.key === "Escape"){ e.stopPropagation(); closeDialog(); } };
     document.addEventListener("keydown", closeDialog._esc, true);
     back.addEventListener("mousedown", function(e){ if(e.target === back) closeDialog(); });
-    back.querySelector("#dlg-cancel").addEventListener("click", closeDialog);
+    var cancelBtn = back.querySelector("#dlg-cancel");
+    if(cancelBtn) cancelBtn.addEventListener("click", function(){ closeDialog(); if(opts.onCancel) opts.onCancel(); });
     form.addEventListener("submit", function(e){
       e.preventDefault();
       var vals = {}, missing = null;
@@ -3374,7 +3401,7 @@
       }
       var res = opts.onOk ? opts.onOk(vals) : undefined;
       if(typeof res === "string" && res){ err.textContent = res; err.hidden = false; return; }
-      closeDialog();
+      if(document.getElementById("dlg-root") === back) closeDialog();   // o onOk pode ter aberto outro quadro: esse não pode ser fechado aqui
     });
     (opts.fields||[]).forEach(function(fd){
       if(fd.mask !== "doc") return;
@@ -3501,6 +3528,24 @@
     return { any:any, known:any && missing === 0, partial:any && missing > 0, missing:missing, cost:cost, net:net, margin:margin, pct:pct, target:target,
       low: !!(any && target > 0 && pct != null && pct < target),
       minNet: target > 0 && target < 100 ? r2(cost / (1 - target / 100)) : 0 };
+  }
+  // Quanto o cliente paga, quanto vale a nota e quanto sobra depois do desconto e dos impostos embutidos
+  function renderPriceSummary(){
+    var boxes = document.querySelectorAll(".price-box");
+    if(!boxes.length) return;
+    var dr = draft(), t = calcTotals(dr), nf = dr.nf || {};
+    var net = r2(t.base - (dr.taxIncluded ? t.taxAmount : 0));
+    var row = function(l, v, cls, title){ return '<div class="mg-row'+(cls ? ' '+cls : '')+'"'+(title ? ' title="'+escapeHtml(title)+'"' : '')+'><span>'+l+'</span><b>'+v+'</b></div>'; };
+    var notaVal = nf.mode === "note" ? t.nfNoteTotal : (nf.mode === "included" ? t.total : 0);
+    var head = 'Cliente paga <b>'+fmtBRL(t.total)+'</b>'+(notaVal ? ' · nota <b>'+fmtBRL(notaVal)+'</b>' : '')+' · líquido <b>'+fmtBRL(net)+'</b>';
+    var html = '<div class="ps-line">'+head+'</div>' + row("Subtotal", fmtBRL(t.subtotal));
+    if(t.discountAmount > 0) html += row("Desconto", "− "+fmtBRL(t.discountAmount));
+    if(t.taxAmount > 0) html += row(dr.taxIncluded ? "Impostos (já dentro do preço)" : "Impostos (somados ao preço)", (dr.taxIncluded ? "" : "+ ")+fmtBRL(t.taxAmount));
+    if(t.nfAmount > 0) html += row("Acréscimo da nota fiscal ("+fmtNum(t.nfPercent, t.nfPercent % 1 ? 2 : 0)+"%)", "+ "+fmtBRL(t.nfAmount));
+    html += row("Cliente paga", fmtBRL(t.total), "total");
+    if(nf.mode === "note" && t.nfNoteTotal) html += row("Valor com nota fiscal (observação)", fmtBRL(t.nfNoteTotal));
+    html += row("Líquido para a empresa", fmtBRL(net), "", "Valor depois do desconto, sem os impostos que já estão dentro do preço dos itens. O acréscimo da nota fiscal não conta como receita.");
+    boxes.forEach(function(b){ b.innerHTML = html; });
   }
   function renderMarginPanel(){
     var box = document.getElementById("margin-box");
@@ -3679,6 +3724,8 @@
     // perfil profissional e dados extras de Pix da empresa
     ["f-extra-cost", function(s){return draft().extraCost||"";}, function(s,v){draft().extraCost=nonNeg(v);}],
     ["f-company-target-margin", function(s){return s.company.targetMargin||"";}, function(s,v){s.company.targetMargin=Math.min(95, nonNeg(v));}],
+    ["f-company-follow-projeto", function(s){return (s.company.followDays && s.company.followDays.projeto) || "";}, function(s,v){ setFollowDays("projeto", v); }],
+    ["f-company-follow-cabos", function(s){return (s.company.followDays && s.company.followDays.cabos) || "";}, function(s,v){ setFollowDays("cabos", v); }],
     ["f-company-pix-type", function(s){return s.company.pixType;}, function(s,v){s.company.pixType=v;}],
     ["f-company-pix-bank", function(s){return s.company.pixBank;}, function(s,v){s.company.pixBank=v;}],
     ["f-prof-name", function(s){return s.profissional.name;}, function(s,v){s.profissional.name=v;}],
@@ -4101,12 +4148,15 @@
         return;
       }
       var o = pj().obra, cur = String(o.address || "").trim();
-      if(cur && cur !== ca && !confirm("Substituir o endereço da obra pelo endereço do cliente?\n\nAtual: "+cur+"\nCliente: "+ca)) return;
-      o.addr = hasAddrParts(c) ? Object.assign(emptyAddr(), c.addr) : emptyAddr();
-      o.address = ca;
-      syncAddressFields();
-      scheduleSave(); renderPreview();
-      toast("Endereço do cliente copiado para a obra");
+      var copyAddr = function(){
+        o.addr = hasAddrParts(c) ? Object.assign(emptyAddr(), c.addr) : emptyAddr();
+        o.address = ca;
+        syncAddressFields();
+        scheduleSave(); renderPreview();
+        toast("Endereço do cliente copiado para a obra");
+      };
+      if(cur && cur !== ca) askYes("Substituir o endereço da obra pelo endereço do cliente?\n\nAtual: "+cur+"\nCliente: "+ca, copyAddr, { title:"Substituir o endereço da obra", okLabel:"Substituir" });
+      else copyAddr();
     });
   }
 
@@ -4597,7 +4647,7 @@
     box.addEventListener("click", function(e){ var b = e.target.closest(".gs-item"); if(b) gsPick(b); });
     document.addEventListener("click", function(e){ if(!e.target.closest(".gsearch")) box.hidden = true; });
     document.getElementById("recent-list").addEventListener("click", function(e){ var b = e.target.closest(".rec"); if(b) openHistoryEntry(b.getAttribute("data-hid")); });
-    document.getElementById("pn-new").addEventListener("click", function(){ newProposal(); setActiveTab("proposta"); });
+    document.getElementById("pn-new").addEventListener("click", function(){ newProposal(function(){ setActiveTab("proposta"); }); });
     document.getElementById("foot-pdf").addEventListener("click", function(){ document.getElementById("btn-download").click(); });
     var pm = document.getElementById("pdf-menu"), pmb = document.getElementById("btn-pdf-menu");
     var closePdfMenu = function(){ pm.hidden = true; pmb.setAttribute("aria-expanded", "false"); };
@@ -5097,16 +5147,17 @@
     var ih = document.getElementById("intro-hint");
     if(ih){
       var custom = !!(dr.intro && dr.intro.trim());
+      var manualBox = document.getElementById("f-intro-manual"), manual = !!(manualBox && manualBox.checked);
       var pend = unresolvedIntroTokens(dr);
       ih.style.color = pend.length ? "var(--danger)" : "";
       var oldAuto = !custom && (Number(dr.introV) || 1) < 2;
-      ih.textContent = !custom
+      ih.textContent = (manual && !custom) ? "Texto em branco: enquanto estiver vazio, a proposta usa o texto automático."
+        : !custom
         ? (oldAuto ? "Texto automático da versão anterior (mantido para não mudar a proposta já emitida)."
                    : "Texto automático: montado com o assunto, o endereço, os pavimentos, a área e a base do levantamento.")
         : pend.length
           ? "Faltam dados para "+pend.join(", ")+": preencha o campo correspondente acima."
           : "Texto personalizado em uso. Para os dados acima aparecerem, escreva os marcadores no texto (ex.: {objeto}, {local_endereco}, {pavimentos_area}, {avaliacao}).";
-      document.getElementById("btn-intro-auto").style.display = custom ? "" : "none";
       document.getElementById("btn-intro-new").style.display = oldAuto ? "" : "none";
     }
     var ah = document.getElementById("annex-hint");
@@ -5147,6 +5198,9 @@
     document.getElementById("f-revision").value = revLabel(dr);
     document.getElementById("f-accept").checked = !!dr.accept;
     document.getElementById("f-annex").checked = !!dr.annex;
+    var manualOn = !!(dr.intro && dr.intro.trim());
+    document.getElementById("f-intro-manual").checked = manualOn;
+    document.getElementById("wrap-intro").style.display = manualOn ? "" : "none";
     document.getElementById("f-price-mode").value = dr.priceMode === "global" ? "global" : "item";
     document.getElementById("f-show-values").checked = dr.showItemValues !== false;
     applyPriceModeUI();
@@ -5381,12 +5435,15 @@
     return true;
   }
 
-  function newRevision(){
+  function newRevision(_ok){
     var dr = pj();
     var existing = state.proposalHistory.find(function(h){ return h.number === dr.number; });
     if(!existing){ toast("Baixe a proposta uma vez antes de criar uma revisão"); return; }
     var next = (Number(dr.revision)||0) + 1;
-    if(!confirm('Criar a revisão rev'+String(next).padStart(2,"0")+' da proposta '+dr.number+'? A versão atual ('+revLabel(dr)+') continua guardada no histórico e a data passa a ser hoje.')) return;
+    if(_ok !== true){
+      askYes('Criar a revisão rev'+String(next).padStart(2,"0")+' da proposta '+dr.number+'? A versão atual ('+revLabel(dr)+') continua guardada no histórico e a data passa a ser hoje.', function(){ newRevision(true); }, { title:"Nova revisão", okLabel:"Criar revisão" });
+      return;
+    }
     dr.revision = next;
     dr.date = todayISO();
     syncFormFromState();
@@ -5412,18 +5469,23 @@
       scheduleSave(); renderPreview(); syncFormFromState();
       toast("Novo texto automático em uso");
     });
-    document.getElementById("btn-intro-auto").addEventListener("click", function(){
-      pj().intro = "";
-      var el = document.getElementById("f-intro"); el.value = "";
-      scheduleSave(); renderPreview();
-      toast("Texto de abertura automático");
-    });
-    document.getElementById("btn-intro-template").addEventListener("click", function(){
-      if(pj().intro && pj().intro.trim() && !confirm("Substituir o texto de abertura atual por um modelo com marcadores ({objeto}, {local_endereco}, {pavimentos_area}, {avaliacao})?")) return;
-      pj().intro = introTemplateText();
-      var el = document.getElementById("f-intro"); el.value = pj().intro;
-      scheduleSave(); renderPreview();
-      toast("Modelo inserido — edite à vontade, mantendo os marcadores");
+    document.getElementById("f-intro-manual").addEventListener("change", function(e){
+      var box = e.target, el = document.getElementById("f-intro"), wrap = document.getElementById("wrap-intro"), prev = pj().intro || "";
+      if(box.checked){
+        pj().intro = introTemplateText();
+        el.value = pj().intro; wrap.style.display = "";
+        scheduleSave(); renderPreview(); growTextareas();
+        toast("Texto inserido — edite à vontade, mantendo os marcadores");
+      } else {
+        pj().intro = ""; el.value = ""; wrap.style.display = "none";
+        scheduleSave(); renderPreview();
+        if(prev.trim() && prev !== introTemplateText()){
+          toastUndo("Texto automático em uso", function(){
+            pj().intro = prev; el.value = prev; box.checked = true; wrap.style.display = "";
+            scheduleSave(); renderPreview(); growTextareas();
+          });
+        } else toast("Texto de abertura automático");
+      }
     });
     document.querySelector(".form-panel").addEventListener("input", function(e){
       if(e.target.matches && e.target.matches(GROW_SEL)) growOne(e.target);
@@ -5942,7 +6004,9 @@
       else if(down) moveWithinCategory(lib, parseInt(down.getAttribute("data-ls-down"), 10), 1);
       else if(rm){
         var idx = parseInt(rm.getAttribute("data-ls-rm"), 10);
-        if(!confirm('Remover o serviço "'+lib[idx].title+'" dos modelos? Propostas já emitidas não mudam.')) return;
+        var svc = lib[idx];
+        askYes('Remover o serviço "'+svc.title+'" dos modelos? Propostas já emitidas não mudam.', function(){
+        var idx = lib.indexOf(svc); if(idx < 0) return;
         var gone = lib.splice(idx, 1)[0];
         var tidS = trashAdd("servico", gone.title || "(sem título)", (gone.acts || []).length+" atividade(s)", gone, "removido dos modelos", idx);
         renderLibrary(); renderScopeList(); scheduleSave();
@@ -5951,6 +6015,7 @@
           lib.splice(Math.min(idx, lib.length), 0, gone); libSel = gone.id; saveLibUi();
           renderLibrary(); renderScopeList(); scheduleSave();
         });
+        }, { title:"Remover serviço", okLabel:"Remover" });
         return;
       } else return;
       renderLibrary(); renderScopeList(); scheduleSave();
@@ -6042,8 +6107,10 @@
       if(up) swapInGroup(parseInt(up.getAttribute("data-lc-up"), 10), -1);
       else if(down) swapInGroup(parseInt(down.getAttribute("data-lc-down"), 10), 1);
       else if(rm){
-        if(!confirm("Remover esta cláusula dos modelos? Propostas já emitidas não mudam.")) return;
-        var cidx = parseInt(rm.getAttribute("data-lc-rm"), 10);
+        var cref = lib[parseInt(rm.getAttribute("data-lc-rm"), 10)];
+        if(!cref) return;
+        askYes("Remover esta cláusula dos modelos? Propostas já emitidas não mudam.", function(){
+        var cidx = lib.indexOf(cref); if(cidx < 0) return;
         var cgone = lib.splice(cidx, 1)[0];
         var tidC = trashAdd("clausula", (cgone.group || "") + " · " + String(cgone.text || "").replace(/\s+/g, " ").trim().slice(0, 90), "", cgone, "removida dos modelos", cidx);
         renderLibrary(); scheduleSave();
@@ -6052,6 +6119,7 @@
           lib.splice(Math.min(cidx, lib.length), 0, cgone);
           renderLibrary(); scheduleSave();
         });
+        }, { title:"Remover cláusula", okLabel:"Remover" });
         return;
       } else return;
       renderLibrary(); scheduleSave();
@@ -6753,7 +6821,8 @@
         var idx = parseInt(btn.getAttribute("data-index"), 10);
         var cat0 = state.cableCatalog[idx];
         if(!cat0) return;
-        if(!confirm('Remover "'+(cat0.desc||"produto")+(cat0.detail?" ("+cat0.detail+")":"")+'" do catálogo?'+((Number(cat0.stock)||0) ? "\n\nEle tem estoque cadastrado ("+fmtNum(cat0.stock,2)+" "+(cat0.unit||"un")+")." : "")+"\n\nPropostas já emitidas não mudam.")) return;
+        askYes('Remover "'+(cat0.desc||"produto")+(cat0.detail?" ("+cat0.detail+")":"")+'" do catálogo?'+((Number(cat0.stock)||0) ? "\n\nEle tem estoque cadastrado ("+fmtNum(cat0.stock,2)+" "+(cat0.unit||"un")+")." : "")+"\n\nPropostas já emitidas não mudam.", function(){
+        var idx = state.cableCatalog.indexOf(cat0); if(idx < 0) return;
         var catGone = state.cableCatalog.splice(idx,1)[0];
         var tidP = trashAdd("produto", (catGone.desc || "Produto") + (catGone.detail ? " ("+catGone.detail+")" : ""), "estoque "+fmtNum(catGone.stock || 0, 2)+" "+(catGone.unit || "un")+" · "+fmtBRL(catGone.price || 0), catGone, "removido do catálogo", idx);
         renderCatalogList();
@@ -6764,6 +6833,7 @@
           state.cableCatalog.splice(Math.min(idx, state.cableCatalog.length), 0, catGone);
           renderCatalogList(); renderCatalogPicker(); scheduleSave();
         });
+        }, { title:"Remover produto", okLabel:"Remover" });
         return;
       }
       var addBtn = e.target.closest(".stock-add");
@@ -6771,15 +6841,18 @@
         var i2 = parseInt(addBtn.getAttribute("data-index"), 10);
         var c2 = state.cableCatalog[i2];
         if(!c2) return;
-        var val = prompt('Quanto entrou no estoque de "'+(c2.desc||"produto")+(c2.detail?" ("+c2.detail+")":"")+'"? (em '+(c2.unit||"un")+')\n\nEstoque atual: '+fmtNum(c2.stock||0,2));
-        if(val === null) return;
-        var qty = parseFloat(String(val).replace(",","."));
-        if(!qty || qty<=0){ toast("Quantidade inválida — nada foi alterado"); return; }
-        c2.stock = (Number(c2.stock)||0) + qty;
-        renderCatalogList();
-        renderCatalogPicker();
-        scheduleSave();
-        toast("Estoque atualizado: +"+fmtNum(qty,2)+" "+(c2.unit||"un"));
+        var prodName = (c2.desc||"produto")+(c2.detail?" ("+c2.detail+")":"");
+        askText({ title:"Entrada de estoque", intro:prodName+"\nEstoque atual: "+fmtNum(c2.stock||0,2)+" "+(c2.unit||"un"), label:"Quanto entrou (em "+(c2.unit||"un")+")", okLabel:"Somar ao estoque", required:true, placeholder:"Ex.: 200",
+          nativeMsg:'Quanto entrou no estoque de "'+prodName+'"? (em '+(c2.unit||"un")+')\n\nEstoque atual: '+fmtNum(c2.stock||0,2) }, function(val){
+          var qty = parseFloat(String(val).replace(",","."));
+          if(!qty || qty<=0){ toast("Quantidade inválida — nada foi alterado"); return; }
+          if(state.cableCatalog.indexOf(c2) < 0) return;
+          c2.stock = (Number(c2.stock)||0) + qty;
+          renderCatalogList();
+          renderCatalogPicker();
+          scheduleSave();
+          toast("Estoque atualizado: +"+fmtNum(qty,2)+" "+(c2.unit||"un"));
+        });
       }
     });
     document.getElementById("btn-add-freight").addEventListener("click", function(){
@@ -7014,7 +7087,7 @@
       msg += "Não encontrados no catálogo (produto pode ter sido apagado ou renomeado):\n- "+unmatched.join("\n- ")+"\n\n";
     }
     msg += "Ajuste o estoque manualmente para esses itens na aba Catálogo, se necessário.";
-    alert(msg);
+    showInfo(msg, { title:"Estoque não alterado" });
   }
 
   // Called when a proposal already marked "vendida" gets edited and re-downloaded: undoes the
@@ -7160,6 +7233,11 @@
   }
   function diffDays(a, b){ return Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 86400000); }
   var FOLLOWUP_DAYS = 7;
+  function setFollowDays(mode, v){
+    var n = Math.min(120, Math.floor(nonNeg(v)));
+    var f = state.company.followDays = (state.company.followDays && typeof state.company.followDays === "object") ? state.company.followDays : {};
+    if(n > 0) f[mode] = n; else delete f[mode];
+  }
   function followDays(mode){ var f = state.company && state.company.followDays, n = f && Number(f[mode || state.mode]); return n > 0 ? Math.round(n) : FOLLOWUP_DAYS; }
   var SENT_VIA = [["whatsapp","WhatsApp"],["email","E-mail"],["pessoalmente","Pessoalmente"],["outro","Outro"]];
   function addLog(hh, text){
@@ -7260,7 +7338,7 @@
     openDialog({ title:"Registrar contato — "+hh.number, intro:"Anote o que foi conversado e quando voltar a falar com o cliente.", okLabel:"Registrar",
       fields:[
         { id:"note", label:"O que foi conversado / combinado", type:"textarea", required:true, placeholder:"Ex.: ligou, pediu desconto; ficou de responder até sexta" },
-        { id:"next", label:"Próximo retorno", type:"date", value:addDaysISO(todayISO(), FOLLOWUP_DAYS) }
+        { id:"next", label:"Próximo retorno", type:"date", value:addDaysISO(todayISO(), followDays(hh.mode)) }
       ],
       onOk:function(v){
         addLog(hh, "Contato: "+v.note);
@@ -7429,14 +7507,15 @@
   // clicar em "Abrir" só para conferir algo antigo apagava silenciosamente o que estava sendo
   // digitado. Só pergunta quando há algo real em risco (não incomoda em rascunho vazio) e não
   // pergunta se a proposta que já está aberta é a própria que o usuário clicou.
-  function openHistoryEntry(hid){
+  function openHistoryEntry(hid, _ok){
     var h = findHistoryEntry(hid);
     if(!h) return;
     var current = state.drafts[h.mode];
     var isSameProposal = current && current.number === h.number;
-    if(!isSameProposal && draftHasContent(current)){
+    if(_ok !== true && !isSameProposal && draftHasContent(current)){
       var label = current.number + (current.client.name ? " — "+current.client.name : "");
-      if(!confirm('Você tem uma proposta em andamento nesse modo ('+label+'). Abrir "'+h.number+'" vai substituir o que está sendo editado agora — não dá para desfazer. Continuar?')) return;
+      askYes('Você tem uma proposta em andamento nesse modo ('+label+'). Abrir "'+h.number+'" vai substituir o que está sendo editado agora — não dá para desfazer. Continuar?', function(){ openHistoryEntry(hid, true); }, { title:"Substituir a proposta em andamento", okLabel:"Abrir mesmo assim" });
+      return;
     }
     state.mode = h.mode;
     state.drafts[h.mode] = JSON.parse(JSON.stringify(h.draft));
@@ -7450,15 +7529,16 @@
   // Cria uma proposta nova a partir de uma do histórico: mantém itens e condições (útil pra mandar
   // algo parecido pra outro cliente), mas sempre com número novo e cliente em branco — nunca reaproveita
   // o registro antigo, então o original no histórico não é alterado.
-  function duplicateFromHistory(hid){
+  function duplicateFromHistory(hid, _ok){
     var h = findHistoryEntry(hid);
     if(!h) return;
     var mode = h.mode;
     var current = state.drafts[mode];
     var isSameProposal = current && current.number === h.number;
-    if(!isSameProposal && draftHasContent(current)){
+    if(_ok !== true && !isSameProposal && draftHasContent(current)){
       var label = current.number + (current.client.name ? " — "+current.client.name : "");
-      if(!confirm('Você tem uma proposta em andamento nesse modo ('+label+'). Duplicar "'+h.number+'" vai substituir o que está sendo editado agora — não dá para desfazer. Continuar?')) return;
+      askYes('Você tem uma proposta em andamento nesse modo ('+label+'). Duplicar "'+h.number+'" vai substituir o que está sendo editado agora — não dá para desfazer. Continuar?', function(){ duplicateFromHistory(hid, true); }, { title:"Substituir a proposta em andamento", okLabel:"Duplicar mesmo assim" });
+      return;
     }
     var copy = snapshotDraft(h.draft);
     copy.number = nextProposalNumber(mode, undefined, true);
@@ -7805,13 +7885,18 @@
     warnIfUnresolved(unmatched, ambiguous);
   }
 
-  function unmarkSold(hid){
+  function unmarkSold(hid, _ok){
     var h = findHistoryEntry(hid);
     if(!h) return;
     if(h.status !== "vendida"){ toast("Essa proposta não está marcada como vendida — nada foi devolvido ao estoque"); return; }
     var recebido = h.track ? trackSummary(h).received : 0;
-    if(recebido > 0 && !confirm('Esta proposta tem '+fmtBRL(recebido)+' em recebimentos registrados. Desfazer a venda NÃO apaga esses registros: eles continuam guardados na proposta. Continuar?')) return;
-    if(!confirm('Desfazer a venda da proposta '+h.number+(h.mode==="cabos" ? '? A quantidade volta para o estoque dos itens que casarem com o catálogo.' : '?'))) return;
+    var msgRec = 'Esta proposta tem '+fmtBRL(recebido)+' em recebimentos registrados. Desfazer a venda NÃO apaga esses registros: eles continuam guardados na proposta. Continuar?';
+    if(_ok !== true){
+      var msgUndo = 'Desfazer a venda da proposta '+h.number+(h.mode==="cabos" ? '? A quantidade volta para o estoque dos itens que casarem com o catálogo.' : '?'), goUndo = function(){ unmarkSold(hid, true); };
+      if(recebido > 0) askYes(msgRec, function(){ askYes(msgUndo, goUndo, { title:"Desfazer a venda", okLabel:"Desfazer a venda" }); }, { title:"Há recebimentos registrados", okLabel:"Continuar" });
+      else askYes(msgUndo, goUndo, { title:"Desfazer a venda", okLabel:"Desfazer a venda" });
+      return;
+    }
     var unmatched = [], ambiguous = [];
     (h.mode === "cabos" ? h.draft.items : []).forEach(function(it){
       if(it.nostock) return;
@@ -7822,7 +7907,7 @@
     });
     h.status = "emitida";
     delete h.soldAt;
-    if(!h.followUpAt) h.followUpAt = addDaysISO(todayISO(), FOLLOWUP_DAYS);
+    if(!h.followUpAt) h.followUpAt = addDaysISO(todayISO(), followDays(h.mode));
     renderHistoryList();
     renderCatalogList();
     renderCatalogPicker();
@@ -7860,7 +7945,7 @@
     h.status = "emitida";
     addLog(h, "Reaberta"+(h.lostReason ? " (cancelamento anterior: "+labelOf(LOST_REASONS, h.lostReason)+")" : ""));
     delete h.canceledAt; delete h.lostReason; delete h.lostNote;
-    h.followUpAt = addDaysISO(todayISO(), FOLLOWUP_DAYS);
+    h.followUpAt = addDaysISO(todayISO(), followDays(h.mode));
     renderHistoryList();
     scheduleSave();
     toast("Proposta reaberta como emitida");
@@ -7872,28 +7957,30 @@
   function archiveProposal(hid){
     var h = findHistoryEntry(hid);
     if(!h) return;
-    if(!confirm('Arquivar a proposta '+h.number+'? Ela sai da lista principal, mas o registro nunca é excluído — pode desarquivar quando quiser.')) return;
-    h.archived = true;
-    if(!h.archiveLog) h.archiveLog = [];
-    h.archiveLog.push({ action:"archived", at: todayISO(), reason:"" });
-    renderHistoryList();
-    scheduleSave();
-    toast("Proposta arquivada");
+    askYes('Arquivar a proposta '+h.number+'? Ela sai da lista principal, mas o registro nunca é excluído — pode desarquivar quando quiser.', function(){
+      h.archived = true;
+      if(!h.archiveLog) h.archiveLog = [];
+      h.archiveLog.push({ action:"archived", at: todayISO(), reason:"" });
+      renderHistoryList();
+      scheduleSave();
+      toast("Proposta arquivada");
+    }, { title:"Arquivar proposta", okLabel:"Arquivar" });
   }
 
   function unarchiveProposal(hid){
     var h = findHistoryEntry(hid);
     if(!h) return;
-    var reason = prompt('Por que você está desarquivando a proposta '+h.number+'? (fica registrado junto com a proposta)');
-    if(reason === null) return; // cancelled
-    reason = reason.trim();
-    if(!reason){ toast("Desarquivamento cancelado — é preciso informar o motivo"); return; }
-    h.archived = false;
-    if(!h.archiveLog) h.archiveLog = [];
-    h.archiveLog.push({ action:"unarchived", at: todayISO(), reason: reason });
-    renderHistoryList();
-    scheduleSave();
-    toast("Proposta desarquivada");
+    askText({ title:"Desarquivar "+h.number, intro:"O motivo fica registrado junto com a proposta.", label:"Por que está desarquivando?", okLabel:"Desarquivar", required:true,
+      nativeMsg:'Por que você está desarquivando a proposta '+h.number+'? (fica registrado junto com a proposta)' }, function(reason){
+      reason = String(reason).trim();
+      if(!reason){ toast("Desarquivamento cancelado — é preciso informar o motivo"); return; }
+      h.archived = false;
+      if(!h.archiveLog) h.archiveLog = [];
+      h.archiveLog.push({ action:"unarchived", at: todayISO(), reason: reason });
+      renderHistoryList();
+      scheduleSave();
+      toast("Proposta desarquivada");
+    });
   }
 
   // Excluir proposta: vai para a Lixeira (restaurável). Proposta vendida não se exclui: desfaça a venda antes (o estoque volta) ou arquive.
@@ -8036,51 +8123,77 @@
   }
 
   // ---------- modelos de condições comerciais ----------
+  // Modelos antigos não têm "mode": eram só de cabos.
+  function templateMode(t){ return t && t.mode === "projeto" ? "projeto" : "cabos"; }
   function renderConditionTemplateOptions(){
     var select = document.getElementById("f-cond-template");
     var current = select.value;
     select.innerHTML = '<option value="">Selecione um modelo…</option>' +
-      state.conditionTemplates.map(function(t){
+      state.conditionTemplates.filter(function(t){ return templateMode(t) === state.mode; }).map(function(t){
         return '<option value="'+t.id+'">'+escapeHtml(t.name)+'</option>';
       }).join("");
-    if(state.conditionTemplates.some(function(t){ return t.id===current; })) select.value = current;
+    if(state.conditionTemplates.some(function(t){ return t.id===current && templateMode(t) === state.mode; })) select.value = current;
   }
   function applyConditionTemplate(){
     var select = document.getElementById("f-cond-template");
-    var t = state.conditionTemplates.find(function(x){ return x.id === select.value; });
+    var t = state.conditionTemplates.find(function(x){ return x.id === select.value && templateMode(x) === state.mode; });
     if(!t){ toast("Selecione um modelo primeiro"); return; }
-    var dr = draft();
-    dr.conditions.pagamento = t.pagamento;
-    dr.conditions.prazo = t.prazo;
-    dr.conditions.garantia = t.garantia;
-    dr.conditions.obs = t.obs;
+    if(state.mode === "projeto"){
+      var p = pj(), s = t.proj || {};
+      if(s.deadline) p.deadline = deepClone(s.deadline);
+      if(Array.isArray(s.parcels)) p.payment.parcels = deepClone(s.parcels);
+      if(s.nf) p.nf = deepClone(s.nf);
+      if(Array.isArray(s.clauses)) p.clauses = deepClone(s.clauses);
+      if(s.accept != null) p.accept = !!s.accept;
+      if(s.annex != null) p.annex = !!s.annex;
+      if(s.obs != null) p.conditions.obs = s.obs;
+    } else {
+      var dr = draft();
+      dr.conditions.pagamento = t.pagamento;
+      dr.conditions.prazo = t.prazo;
+      dr.conditions.garantia = t.garantia;
+      dr.conditions.obs = t.obs;
+    }
     syncFormFromState();
     scheduleSave();
     renderPreview();
     toast('Modelo "'+t.name+'" aplicado');
   }
   function saveConditionTemplateFromCurrent(){
-    var name = prompt("Nome do modelo (ex.: \"Padrão à vista\", \"30 dias fatura\"):");
-    if(!name || !name.trim()) return;
-    var dr = draft();
-    state.conditionTemplates.push({
-      id: genId(), name: name.trim(),
-      pagamento: dr.conditions.pagamento, prazo: dr.conditions.prazo,
-      garantia: dr.conditions.garantia, obs: dr.conditions.obs
+    var proj = state.mode === "projeto";
+    askText({ title:"Salvar condições como modelo", okLabel:"Salvar modelo", label:"Nome do modelo", required:true, placeholder:proj ? 'Ex.: "50% + 50%", "Entrada + 3 parcelas"' : 'Ex.: "Padrão à vista", "30 dias fatura"',
+      intro:proj ? "Guarda prazo, parcelas de pagamento, nota fiscal, cláusulas marcadas, aceite, anexo e observações desta proposta." : "Guarda forma de pagamento, prazo, garantia e observações desta proposta.",
+      nativeMsg:'Nome do modelo (ex.: "Padrão à vista", "30 dias fatura"):',
+      validate:function(txt){
+        var n = String(txt).trim().toLowerCase();
+        return state.conditionTemplates.some(function(t){ return templateMode(t) === state.mode && String(t.name).trim().toLowerCase() === n; }) ? "Já existe um modelo com esse nome." : null;
+      } }, function(name){
+      name = String(name).trim();
+      if(!name) return;
+      var t;
+      if(proj){
+        var p = pj();
+        t = { id:genId(), name:name, mode:"projeto", proj:deepClone({ deadline:p.deadline, parcels:p.payment.parcels, nf:p.nf, clauses:p.clauses, accept:!!p.accept, annex:!!p.annex, obs:p.conditions.obs || "" }) };
+      } else {
+        var dr = draft();
+        t = { id:genId(), name:name, mode:"cabos", pagamento:dr.conditions.pagamento, prazo:dr.conditions.prazo, garantia:dr.conditions.garantia, obs:dr.conditions.obs };
+      }
+      state.conditionTemplates.push(t);
+      renderConditionTemplateOptions();
+      scheduleSave();
+      toast('Modelo "'+name+'" salvo');
     });
-    renderConditionTemplateOptions();
-    scheduleSave();
-    toast('Modelo "'+name.trim()+'" salvo');
   }
   function deleteSelectedConditionTemplate(){
     var select = document.getElementById("f-cond-template");
-    var t = state.conditionTemplates.find(function(x){ return x.id === select.value; });
+    var t = state.conditionTemplates.find(function(x){ return x.id === select.value && templateMode(x) === state.mode; });
     if(!t){ toast("Selecione um modelo primeiro"); return; }
-    if(!confirm('Remover o modelo "'+t.name+'"? Isso não afeta propostas que já usam esse texto.')) return;
-    state.conditionTemplates = state.conditionTemplates.filter(function(x){ return x.id !== t.id; });
-    renderConditionTemplateOptions();
-    scheduleSave();
-    toast("Modelo removido");
+    askYes('Remover o modelo "'+t.name+'"? Isso não afeta propostas que já usam esse texto.', function(){
+      state.conditionTemplates = state.conditionTemplates.filter(function(x){ return x.id !== t.id; });
+      renderConditionTemplateOptions();
+      scheduleSave();
+      toast("Modelo removido");
+    }, { title:"Remover modelo", okLabel:"Remover" });
   }
   function attachConditionTemplateHandlers(){
     document.getElementById("btn-apply-cond-template").addEventListener("click", applyConditionTemplate);
@@ -8465,6 +8578,7 @@
 
   function renderPreview(){
     try{ renderMarginPanel(); }catch(e){}
+    try{ renderPriceSummary(); }catch(e){}
     var dr = draft();
     var mode = state.mode;
     var sheet = document.getElementById("sheet");
@@ -9711,6 +9825,65 @@
     return typeof window.showDirectoryPicker === "function" && typeof indexedDB !== "undefined";
   }
 
+  // Propostas de projeto: cada proposta (número) tem a sua pasta, escolhida na primeira emissão e lembrada depois.
+  // As de cabos usam sempre a pasta fixa escolhida em Empresa e ajustes.
+  var projFolders = {}, PF_PREFIX = "pf:", PF_LAST = "pf-last";
+  function getProjFolder(num){
+    if(!num || !isFsAccessSupported()) return Promise.resolve(null);
+    if(projFolders[num]) return Promise.resolve(projFolders[num]);
+    return idbGet(PF_PREFIX + num).then(function(hd){ if(hd) projFolders[num] = hd; return hd || null; }).catch(function(){ return null; });
+  }
+  function setProjFolder(num, hd){
+    projFolders[num] = hd; projFolders[PF_LAST] = hd;
+    idbSet(PF_PREFIX + num, hd).catch(function(){});
+    idbSet(PF_LAST, hd).catch(function(){});
+  }
+  function forgetProjFolders(){
+    projFolders = {};
+    return idbOpen().then(function(db){
+      return new Promise(function(resolve){
+        var tx = db.transaction(FS_STORE_NAME, "readwrite"), st = tx.objectStore(FS_STORE_NAME), req = st.openKeyCursor();
+        req.onsuccess = function(){
+          var c = req.result; if(!c) return;
+          var k = String(c.key); if(k.indexOf(PF_PREFIX) === 0 || k === PF_LAST) st.delete(c.key);
+          c.continue();
+        };
+        tx.oncomplete = function(){ resolve(); }; tx.onerror = function(){ resolve(); };
+      });
+    }).catch(function(){});
+  }
+  function pickDirectory(startHandle){
+    var o = { mode:"readwrite" };
+    if(startHandle) o.startIn = startHandle;
+    return window.showDirectoryPicker(o).catch(function(err){
+      if(startHandle && err && err.name === "TypeError") return window.showDirectoryPicker({ mode:"readwrite" });
+      throw err;
+    });
+  }
+  // Antes de emitir uma proposta de projeto: se ainda não há pasta para o número, pergunta (uma vez) onde guardar.
+  // "continuar" sempre roda se o usuário escolher uma pasta ou preferir baixar normalmente; Esc ou fora do quadro = nada é emitido.
+  function ensureProjetoFolder(num, continuar){
+    if(state.mode !== "projeto" || !num || !isFsAccessSupported()){ continuar(); return; }
+    getProjFolder(num).then(function(hd){
+      if(hd){ continuar(); return; }
+      var last = projFolders[PF_LAST] || null;
+      var lastP = last ? Promise.resolve(last) : idbGet(PF_LAST).catch(function(){ return null; });
+      lastP.then(function(lastH){
+        openDialog({ title:"Pasta da proposta "+num,
+          intro:"As propostas de projeto ficam cada uma na sua pasta (a pasta do cliente ou do projeto). Escolha onde guardar o PDF da "+num+": o programa lembra a escolha e salva as próximas revisões nessa mesma pasta.\n\nSe preferir, baixe normalmente (pasta Downloads).",
+          okLabel:"Escolher pasta…", cancelLabel:"Baixar normalmente", fields:[],
+          onCancel:continuar,
+          onOk:function(){
+            pickDirectory(lastH || null).then(function(picked){
+              setProjFolder(num, picked);
+              updateFolderStatusUI();
+              continuar();
+            }).catch(function(){ toast("Nenhuma pasta escolhida — a proposta não foi emitida"); });
+          } });
+      });
+    });
+  }
+
   function updateFolderStatusUI(){
     var statusEl = document.getElementById("folder-status");
     var pickBtn = document.getElementById("btn-pick-folder");
@@ -9720,12 +9893,16 @@
       statusEl.textContent = "Disponível apenas no Chrome/Edge, fora do chat do Claude (arquivo local ou hospedado).";
       if(pickBtn) pickBtn.style.display = "none";
       if(clearBtn) clearBtn.style.display = "none";
+      var fb = document.getElementById("btn-forget-proj-folders"); if(fb) fb.style.display = "none";
       return;
     }
-    statusEl.textContent = saveFolderHandle
-      ? ('Pasta atual: "'+saveFolderHandle.name+'" — todo PDF baixado é salvo direto ali.')
-      : "Nenhuma pasta escolhida — os PDFs baixam normalmente (pasta Downloads).";
+    statusEl.textContent = (saveFolderHandle
+      ? ('Propostas de cabos: salvas direto em "'+saveFolderHandle.name+'".')
+      : "Propostas de cabos: nenhuma pasta escolhida — os PDFs baixam normalmente (pasta Downloads).") +
+      " Propostas de projeto: cada uma tem a sua pasta, escolhida na primeira vez em que o PDF é emitido.";
     if(clearBtn) clearBtn.style.display = saveFolderHandle ? "" : "none";
+    var forgetBtn = document.getElementById("btn-forget-proj-folders");
+    if(forgetBtn) forgetBtn.style.display = "";
   }
 
   function pickSaveFolder(){
@@ -9772,6 +9949,9 @@
   function attachFolderHandlers(){
     document.getElementById("btn-pick-folder").addEventListener("click", pickSaveFolder);
     document.getElementById("btn-clear-folder").addEventListener("click", clearSaveFolder);
+    document.getElementById("btn-forget-proj-folders").addEventListener("click", function(){
+      forgetProjFolders().then(function(){ toast("Pastas das propostas de projeto esquecidas — a próxima emissão pergunta de novo"); });
+    });
     loadSaveFolderHandle();
   }
 
@@ -9929,8 +10109,10 @@
   }
 
   function exportRealPdf(){
+    var mode = state.mode, num = draft().number, fname = pdfFilename(draft());
     buildFullProposalPdfBytes().then(function(pdfBytes){
-      deliverPdf(pdfBytes, pdfFilename(draft()));
+      if(mode === "projeto") return getProjFolder(num).then(function(hd){ deliverPdf(pdfBytes, fname, hd || null); });
+      deliverPdf(pdfBytes, fname);
     }).catch(function(err){
       toast(err && err.stage==="layout" ? "Falha ao montar a proposta" : "Falha ao gerar o PDF");
     });
@@ -9940,15 +10122,16 @@
   function canShareFiles(){
     return !!(navigator.share && navigator.canShare);
   }
-  function shareProposalPdf(){
+  function shareProposalPdf(_ok){
     if(!canShareFiles()){
       toast("Compartilhamento não é suportado neste navegador — baixe e anexe manualmente");
       return;
     }
     var dr = draft();
     var missing = proposalMissingParts(dr);
-    if(missing.length){
-      if(!confirm("Essa proposta está "+missing.join(" e ")+". Compartilhar mesmo assim?")) return;
+    if(_ok !== true && missing.length){
+      askYes("Essa proposta está "+missing.join(" e ")+". Compartilhar mesmo assim?", function(){ shareProposalPdf(true); }, { title:"Proposta incompleta", okLabel:"Compartilhar mesmo assim" });
+      return;
     }
     ensureFreshNumberIfNeeded();
     saveToHistory();
@@ -10023,11 +10206,13 @@
     toast("Histórico exportado");
   }
 
-  function deliverPdf(pdfBytes, filename){
+  // handleOverride: undefined = pasta dos cabos (se houver); null = baixar normalmente; handle = essa pasta
+  function deliverPdf(pdfBytes, filename, handleOverride){
     var blob = new Blob([pdfBytes], { type:"application/pdf" });
-    if(saveFolderHandle){
-      writePdfToFolder(saveFolderHandle, filename, pdfBytes).then(function(){
-        toast('Salvo em "'+saveFolderHandle.name+'": '+filename);
+    var target = handleOverride === undefined ? saveFolderHandle : handleOverride;
+    if(target){
+      writePdfToFolder(target, filename, pdfBytes).then(function(){
+        toast('Salvo em "'+target.name+'": '+filename);
       }).catch(function(){
         downloadBlob(blob, filename);
         toast("Não foi possível salvar na pasta — baixado normalmente");
@@ -10133,16 +10318,20 @@
       toast(missing.length ? "PDF de conferência baixado. Falta: " + missing.join("; ") : "PDF de conferência baixado — não foi registrado no histórico");
     }).catch(function(err){ toast(err && err.stage === "layout" ? "Falha ao montar a proposta" : "Falha ao gerar o PDF"); });
   }
-  function exportProposalImage(){
+  function exportProposalImage(_ok){
     var dr = draft();
     var missing = proposalMissingParts(dr);
-    if(missing.length){
-      if(!confirm("Essa proposta está "+missing.join(" e ")+". Baixar mesmo assim?")) return;
+    if(_ok !== true && missing.length){
+      askYes("Essa proposta está "+missing.join(" e ")+". Baixar mesmo assim?", function(){ exportProposalImage(true); }, { title:"Proposta incompleta", okLabel:"Baixar mesmo assim" });
+      return;
     }
     ensureFreshNumberIfNeeded();
-    saveToHistory();
-    scheduleSave();
-    exportRealPdf();
+    var go = function(){
+      saveToHistory();
+      scheduleSave();
+      exportRealPdf();
+    };
+    ensureProjetoFolder(draft().number, go);
   }
 
   // ---------- top actions ----------
@@ -10164,13 +10353,15 @@
     }
     return (dr.items||[]).length > 0;
   }
-  function newProposal(){
+  function newProposal(cb, _ok){
+    var after = typeof cb === "function" ? cb : null;
     var mode = state.mode;
     var cur = state.drafts[mode];
     if(draftHasContent(cur, mode)){
       var issued = state.proposalHistory.find(function(x){ return x.number === cur.number; });
-      if(!issued || !deepEq(issued.draft, cur)){
-        if(!confirm("A proposta "+cur.number+" ainda não foi emitida (PDF não baixado) ou tem alterações depois da última emissão. Criar uma nova proposta vai descartar esse rascunho.\n\nDescartar e criar a nova?")) return;
+      if(_ok !== true && (!issued || !deepEq(issued.draft, cur))){
+        askYes("A proposta "+cur.number+" ainda não foi emitida (PDF não baixado) ou tem alterações depois da última emissão. Criar uma nova proposta vai descartar esse rascunho.\n\nDescartar e criar a nova?", function(){ newProposal(cb, true); }, { title:"Descartar o rascunho?", okLabel:"Descartar e criar a nova" });
+        return;
       }
     }
     var d = mode==="cabos" ? demoCabosDraft(1) : demoProjetoDraft(1);
@@ -10197,6 +10388,7 @@
     syncFormFromState();
     saveNow();
     toast("Nova proposta "+d.number+" criada");
+    if(after) after();
   }
 
   // ---------- cópia de segurança ----------
@@ -10260,7 +10452,7 @@
     syncFormFromState();
     saveNow();
     var after = countItems(state);
-    alert("Dados restaurados de \""+fname+"\".\n\nAntes: "+before.propostas+" proposta(s), "+before.clientes+" cliente(s), "+before.servicos+" serviço(s).\nAgora: "+after.propostas+" proposta(s), "+after.clientes+" cliente(s), "+after.servicos+" serviço(s).\n\nUma cópia do estado anterior foi baixada (orcavolt-antes-da-restauracao).");
+    showInfo("Dados restaurados de \""+fname+"\".\n\nAntes: "+before.propostas+" proposta(s), "+before.clientes+" cliente(s), "+before.servicos+" serviço(s).\nAgora: "+after.propostas+" proposta(s), "+after.clientes+" cliente(s), "+after.servicos+" serviço(s).\n\nUma cópia do estado anterior foi baixada (orcavolt-antes-da-restauracao).", { title:"Dados restaurados" });
   }
   function attachBackupBar(){
     document.getElementById("backup-bar-now").addEventListener("click", makeBackup);
@@ -10271,6 +10463,19 @@
     document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") updateBackupUI(); });
     setInterval(updateBackupUI, 3600000);
     updateBackupUI();
+  }
+  function mergeFromBackup(parsed){
+    var before = countItems(state);
+    applyMergedState(mergeStates(undefined, deepClone(state), normalizeState(parsed)));
+    saveNow();
+    var after = countItems(state);
+    var parts = [];
+    if(after.servicos > before.servicos) parts.push((after.servicos-before.servicos)+" serviço(s)");
+    if(after.clausulas > before.clausulas) parts.push((after.clausulas-before.clausulas)+" cláusula(s)");
+    if(after.produtos > before.produtos) parts.push((after.produtos-before.produtos)+" produto(s)");
+    if(after.propostas > before.propostas) parts.push((after.propostas-before.propostas)+" proposta(s)");
+    if(after.clientes > before.clientes) parts.push((after.clientes-before.clientes)+" cliente(s)");
+    showInfo(parts.length ? "Recuperado: "+parts.join(", ")+"." : "Nada faltava: tudo que está no backup já existe aqui.", { title:"Restauração concluída" });
   }
   function initBackup(){
     var file = document.getElementById("backup-file");
@@ -10285,27 +10490,16 @@
       var rd = new FileReader();
       rd.onload = function(){
         var parsed;
-        try{ parsed = JSON.parse(String(rd.result)); }catch(e){ alert("Este arquivo não é um backup válido do OrçaVolt."); return; }
+        try{ parsed = JSON.parse(String(rd.result)); }catch(e){ showInfo("Este arquivo não é um backup válido do OrçaVolt.", { title:"Arquivo inválido" }); return; }
         var ok = isObj(parsed) && (isObj(parsed.projectLibrary) || Array.isArray(parsed.proposalHistory) || Array.isArray(parsed.cableCatalog) || isObj(parsed.company));
-        if(!ok){ alert("Este arquivo não parece ser um backup do OrçaVolt."); return; }
+        if(!ok){ showInfo("Este arquivo não parece ser um backup do OrçaVolt.", { title:"Arquivo inválido" }); return; }
         if(backupMode === "replace"){
-          if(!confirm("SUBSTITUIR todos os dados atuais pelos de \""+fl.name+"\"?\n\nO que foi criado ou alterado depois da data desse arquivo será PERDIDO. Antes de substituir, o sistema baixa uma cópia do estado atual.\n\nContinuar?")) return;
-          if(!confirm("Confirma mesmo? Esta ação troca TODOS os dados (propostas, clientes, modelos, catálogo e dados da empresa).")) return;
-          replaceStateFromBackup(parsed, fl.name);
+          askYes("SUBSTITUIR todos os dados atuais pelos de \""+fl.name+"\"?\n\nO que foi criado ou alterado depois da data desse arquivo será PERDIDO. Antes de substituir, o sistema baixa uma cópia do estado atual.\n\nContinuar?", function(){
+            askYes("Confirma mesmo? Esta ação troca TODOS os dados (propostas, clientes, modelos, catálogo e dados da empresa).", function(){ replaceStateFromBackup(parsed, fl.name); }, { title:"Confirma mesmo?", okLabel:"Substituir tudo" });
+          }, { title:"Substituir todos os dados", okLabel:"Continuar" });
           return;
         }
-        if(!confirm("Restaurar de \""+fl.name+"\"?\n\nSó serão acrescentados os itens que estiverem faltando aqui (serviços, cláusulas, produtos, propostas). Itens que já existem NÃO são alterados: se algo foi modificado por engano, use \"Restaurar tudo (substitui)\".")) return;
-        var before = countItems(state);
-        applyMergedState(mergeStates(undefined, deepClone(state), normalizeState(parsed)));
-        saveNow();
-        var after = countItems(state);
-        var parts = [];
-        if(after.servicos > before.servicos) parts.push((after.servicos-before.servicos)+" serviço(s)");
-        if(after.clausulas > before.clausulas) parts.push((after.clausulas-before.clausulas)+" cláusula(s)");
-        if(after.produtos > before.produtos) parts.push((after.produtos-before.produtos)+" produto(s)");
-        if(after.propostas > before.propostas) parts.push((after.propostas-before.propostas)+" proposta(s)");
-        if(after.clientes > before.clientes) parts.push((after.clientes-before.clientes)+" cliente(s)");
-        alert(parts.length ? "Recuperado: "+parts.join(", ")+"." : "Nada faltava: tudo que está no backup já existe aqui.");
+        askYes("Restaurar de \""+fl.name+"\"?\n\nSó serão acrescentados os itens que estiverem faltando aqui (serviços, cláusulas, produtos, propostas). Itens que já existem NÃO são alterados: se algo foi modificado por engano, use \"Restaurar tudo (substitui)\".", function(){ mergeFromBackup(parsed); }, { title:"Restaurar o que falta", okLabel:"Restaurar" });
       };
       rd.readAsText(fl);
     });
@@ -10370,24 +10564,27 @@
   }
   // Sair: grava o que falta, encerra a sessão e APAGA a cópia local dos dados (clientes, propostas, valores).
   // Só mantém a cópia se houver alterações que ainda não chegaram à nuvem — essas continuam guardadas para o próximo login.
+  function finishSignOut(){
+    var done = function(){ if(!isDirtyFlag()) wipeLocalCache(); location.reload(); };
+    return sb.auth.signOut().then(done, done);
+  }
   function performSignOut(silent){
     flushSave();
     var wait = (cloudBusy || cloudDirty) ? cloudPromise : Promise.resolve();
     return Promise.race([wait, new Promise(function(r){ setTimeout(r, 4000); })]).then(function(){
       if(isDirtyFlag()){
         if(silent) return;   // bloqueio automático: não sai com dados por enviar; tenta de novo no próximo ciclo
-        if(!confirm("Há alterações que ainda não chegaram à nuvem (sem conexão?). Elas continuam guardadas neste navegador e serão enviadas na próxima vez que você entrar aqui. Sair mesmo assim?")) return;
+        askYes("Há alterações que ainda não chegaram à nuvem (sem conexão?). Elas continuam guardadas neste navegador e serão enviadas na próxima vez que você entrar aqui. Sair mesmo assim?", finishSignOut, { title:"Alterações ainda não enviadas", okLabel:"Sair mesmo assim" });
+        return;
       }
-      var done = function(){ if(!isDirtyFlag()) wipeLocalCache(); location.reload(); };
-      return sb.auth.signOut().then(done, done);
+      return finishSignOut();
     });
   }
   function attachSignOut(){
     var btn = document.getElementById("btn-sign-out");
     if(!btn) return;
     btn.addEventListener("click", function(){
-      if(!confirm(isSharedPc() ? "Sair da conta e apagar os dados deste navegador?" : "Sair da conta neste dispositivo? A cópia dos dados guardada neste navegador será apagada.")) return;
-      performSignOut(false);
+      askYes(isSharedPc() ? "Sair da conta e apagar os dados deste navegador?" : "Sair da conta neste dispositivo? A cópia dos dados guardada neste navegador será apagada.", function(){ performSignOut(false); }, { title:"Sair da conta", okLabel:"Sair" });
     });
   }
   var IDLE_LIMIT_MS = 30 * 60 * 1000, lastActivityAt = Date.now();
