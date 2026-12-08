@@ -4576,10 +4576,12 @@
     c0 += '</div>';
     // coluna 2: continuar de onde parou
     var c2 = '<div class="pn-card"><h3>Continuar de onde parou</h3>', dr = draft(), shown = {};
-    if(draftHasContent(dr, state.mode)){
+    var issuedSame = state.proposalHistory.find(function(x){ return x.number === dr.number && x.mode === state.mode; });
+    var draftOpen = draftHasContent(dr, state.mode) && !(issuedSame && deepEq(issuedSame.draft, dr));   // já emitida e sem alterações: não é rascunho
+    if(draftOpen){
       var np = draftPendingCount(), firstBad = 0;
       for(var i = 0; i < 3; i++){ if(stepIssues(i).length){ firstBad = i; break; } }
-      c2 += '<div class="pn-li"><div class="t"><b>Rascunho '+escapeHtml(dr.number)+' · '+escapeHtml(dr.client.name || "sem cliente")+'</b><div>'+(np ? np+(np > 1 ? " pendências" : " pendência")+" para emitir" : "pronta para emitir")+' · '+fmtBRL(calcTotals(dr).total)+'</div></div><button type="button" class="btn btn-sm btn-primary pn-draft" data-step="'+firstBad+'">Abrir</button></div>';
+      c2 += '<div class="pn-li"><div class="t"><b>'+(issuedSame ? "Alterações não emitidas em " : "Rascunho ")+escapeHtml(dr.number)+' · '+escapeHtml(dr.client.name || "sem cliente")+'</b><div>'+(np ? np+(np > 1 ? " pendências" : " pendência")+" para emitir" : "pronta para emitir")+' · '+fmtBRL(calcTotals(dr).total)+'</div></div><button type="button" class="btn btn-sm btn-primary pn-draft" data-step="'+firstBad+'">Abrir</button></div>';
       shown[dr.number] = true;
     }
     var rec = list.slice().sort(function(a, b){ var da = (a.draft && a.draft.date) || a.savedAt || "", db = (b.draft && b.draft.date) || b.savedAt || ""; return da < db ? 1 : da > db ? -1 : 0; })
@@ -4587,7 +4589,7 @@
     rec.forEach(function(hh){
       c2 += '<div class="pn-li"><div class="t"><b>'+escapeHtml(hh.number)+' · '+escapeHtml(hh.draft.client.name || "Sem cliente")+'</b><div>'+({ emitida:"Emitida", vendida:"Vendida", cancelada:"Cancelada" }[hh.status] || hh.status)+' em '+dateBR(hh.draft.date || hh.savedAt)+' · '+fmtBRL(calcTotals(hh.draft).total)+'</div></div><button type="button" class="btn btn-sm pn-open" data-hid="'+escapeHtml(hh.id)+'">Abrir</button></div>';
     });
-    if(!draftHasContent(dr, state.mode) && !rec.length) c2 += '<div class="pn-empty">Nenhuma proposta ainda. Comece pelo botão "+ Nova proposta".</div>';
+    if(!draftOpen && !rec.length) c2 += '<div class="pn-empty">Nenhuma proposta ainda. Comece pelo botão "+ Nova proposta".</div>';
     c2 += '</div>';
     var c3 = "";
     if(isCab){
