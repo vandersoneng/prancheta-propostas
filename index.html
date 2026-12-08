@@ -979,7 +979,6 @@
   .split > #btn-download{border-radius:10px 0 0 10px;}
   .split > #btn-pdf-menu{border-radius:0 10px 10px 0; width:36px; padding:0; border-left:1px solid rgba(255,255,255,.3);}
   .split > #btn-pdf-menu .btn-icon{width:16px; height:16px;}
-  .split:has(#btn-share[hidden]) > #btn-pdf-menu{display:none;}
   .split:has(#btn-share[hidden]) > #btn-download{border-radius:10px;}
   .off-proposal #pdf-split{display:none !important;}
   .pdf-menu{position:absolute; right:0; top:calc(100% + 6px); min-width:270px; z-index:70; background:var(--paper-raised); border:1px solid var(--line-strong); border-radius:12px; box-shadow:var(--shadow-l); padding:6px;}
@@ -1247,6 +1246,23 @@
     .trk-step .when{flex-direction:column; align-items:flex-end; gap:6px;}
   }
 
+  /* ---- v3: conferir x emitir, versões, contas a receber ---- */
+  #pdf-menu #pdfm-check small{color:var(--ink-soft);}
+  #foot-check{margin-left:auto;}
+  #foot-check + #foot-pdf{margin-left:8px;}
+  .dlg .hint{white-space:pre-line;}
+  .ver-list{display:flex; flex-direction:column; border:1px solid var(--line); border-radius:12px; margin:10px 0 4px; max-height:46vh; overflow:auto;}
+  .ver-row{display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:12px; align-items:center; padding:10px 12px; border-top:1px solid var(--line); font-size:13px;}
+  .ver-row:first-child{border-top:0; background:var(--paper);}
+  .ver-val{font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .pn-rsum{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:4px 0 10px;}
+  .pn-rsum > div{background:var(--paper); border-radius:10px; padding:9px 11px;}
+  .pn-rsum small{display:block; font-size:11.5px; font-weight:600; color:var(--ink-soft);}
+  .pn-rsum b{font-size:15px; font-variant-numeric:tabular-nums;}
+  .pn-rsum em{display:block; font-style:normal; font-size:11.5px; color:var(--danger);}
+  .pn-rsum .bad{background:var(--danger-bg);} .pn-rsum .bad b{color:var(--danger);}
+  @media (max-width:560px){ .pn-rsum{grid-template-columns:1fr;} .ver-row{grid-template-columns:1fr auto;} .ver-row .btn{grid-column:1/-1;} }
+
   @media print{
     @page{size:A4; margin:0;}
     .app{height:auto !important; overflow:visible !important;}
@@ -1339,10 +1355,11 @@
       <button type="button" class="btn btn-pill pv-toggle" id="btn-toggle-preview" aria-pressed="false" hidden>Ocultar prévia</button>
       <button type="button" class="btn btn-pill" id="btn-new"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova proposta</button>
       <div class="split" id="pdf-split">
-        <button type="button" class="btn btn-primary" id="btn-download"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Baixar PDF</button>
+        <button type="button" class="btn btn-primary" id="btn-download"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Emitir PDF</button>
         <button type="button" class="btn btn-primary" id="btn-pdf-menu" aria-haspopup="menu" aria-expanded="false" aria-label="Mais opções do PDF"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
         <div class="pdf-menu" id="pdf-menu" role="menu" hidden>
-          <button type="button" role="menuitem" id="pdfm-download"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Baixar PDF<small>Emite a proposta e guarda no histórico</small></span></button>
+          <button type="button" role="menuitem" id="pdfm-download"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Emitir e baixar PDF<small>Registra no histórico e agenda o retorno</small></span></button>
+          <button type="button" role="menuitem" id="pdfm-check"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg><span>PDF de conferência<small>Para revisar: não registra e sai marcado</small></span></button>
           <button type="button" role="menuitem" id="btn-share" hidden><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Compartilhar<small>Envia o PDF pelo aplicativo que você escolher</small></span></button>
         </div>
       </div>
@@ -1787,6 +1804,7 @@
         <div class="foot-nav" id="foot-nav" hidden>
           <button type="button" class="btn" id="foot-back">Voltar</button>
           <button type="button" class="btn btn-primary" id="foot-next">Próxima</button>
+          <button type="button" class="btn" id="foot-check" title="Baixa um PDF marcado como conferência; não registra no histórico">Conferir PDF</button>
           <button type="button" class="btn btn-primary" id="foot-pdf">Emitir e baixar PDF</button>
         </div>
       </div>
@@ -1812,7 +1830,7 @@
 <div class="mobile-bar" id="mobile-bar">
   <button type="button" class="mb-btn" id="mb-edit" aria-pressed="true">Editar</button>
   <button type="button" class="mb-btn" id="mb-preview" aria-pressed="false">Prévia</button>
-  <button type="button" class="mb-btn mb-primary" id="mb-download">Baixar PDF</button>
+  <button type="button" class="mb-btn mb-primary" id="mb-download">Emitir PDF</button>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -3306,6 +3324,11 @@
     if(d) d.remove();
     document.removeEventListener("keydown", closeDialog._esc, true);
   }
+  function askYes(msg, yes, o){
+    o = o || {};
+    if(window.__qa_native){ if(window.confirm(msg)) yes(); return; }
+    openDialog({ title:o.title || "Confirmar", intro:msg, okLabel:o.okLabel || "Confirmar", fields:[], onOk:function(){ yes(); } });
+  }
   function openDialog(opts){
     closeDialog();
     var back = document.createElement("div");
@@ -4383,6 +4406,18 @@
   }
   // ---------- painel inicial ----------
   function greetingHello(){ var hr = new Date().getHours(); return hr < 12 ? "Bom dia" : hr < 18 ? "Boa tarde" : "Boa noite"; }
+  // parcelas com valor a receber das propostas vendidas, da mais atrasada para a mais distante (sem previsão por último)
+  function receivableItems(list){
+    var out = [];
+    (list || []).forEach(function(hh){
+      if(hh.status !== "vendida" || !hh.track) return;
+      (hh.track.parcels || []).forEach(function(p, i){
+        var ps = parcelStatus(p);
+        if(ps.rem > 0.004) out.push({ h:hh, p:p, i:i, rem:ps.rem, due:p.due || "" });
+      });
+    });
+    return out.sort(function(a, b){ if(!a.due && !b.due) return 0; if(!a.due) return 1; if(!b.due) return -1; return a.due < b.due ? -1 : a.due > b.due ? 1 : 0; });
+  }
   function sumTotals(list){ return list.reduce(function(s, hh){ return s + calcTotals(hh.draft).total; }, 0); }
   function draftPendingCount(){ var n = 0; for(var i = 0; i < 3; i++) n += stepIssues(i).length; return n; }
   function renderPainel(){
@@ -4425,6 +4460,22 @@
       });
     }
     c1 += '</div>';
+    // contas a receber (todas as propostas vendidas do tipo, inclusive arquivadas: arquivar não apaga dívida)
+    var rcv = receivableItems(historyForMode()), rcvTot = 0, rcvLate = 0, rcvLateN = 0, rcvWeek = 0, wk = addDaysISO(today, 7);
+    rcv.forEach(function(r){ rcvTot += r.rem; if(r.due && r.due < today){ rcvLate += r.rem; rcvLateN++; } else if(r.due && r.due <= wk) rcvWeek += r.rem; });
+    var c0 = '<div class="pn-card pn-receb"><h3>Contas a receber</h3>';
+    if(!rcv.length) c0 += '<div class="pn-empty">Nada a receber. Ao marcar uma proposta como vendida, as parcelas aparecem aqui.</div>';
+    else {
+      c0 += '<div class="pn-rsum"><div><small>A receber</small><b>'+fmtBRL(rcvTot)+'</b></div><div class="'+(rcvLateN ? 'bad' : '')+'"><small>Em atraso</small><b>'+fmtBRL(rcvLate)+'</b>'+(rcvLateN ? '<em>'+rcvLateN+(rcvLateN > 1 ? ' parcelas' : ' parcela')+'</em>' : '')+'</div><div><small>Próximos 7 dias</small><b>'+fmtBRL(rcvWeek)+'</b></div></div>';
+      rcv.slice(0, 6).forEach(function(r){
+        var chipTxt = !r.due ? "sem previsão" : (r.due < today ? "atrasada "+diffDays(r.due, today)+(diffDays(r.due, today) > 1 ? " dias" : " dia") : (r.due === today ? "vence hoje" : "vence "+dateBR(r.due)));
+        c0 += '<div class="pn-li"><div class="t"><b>'+escapeHtml(r.h.draft.client.name || "Sem cliente")+'</b><div>'+escapeHtml(r.h.number)+' · '+escapeHtml(r.p.label)+' · '+fmtBRL(r.rem)+'</div></div>' +
+          '<span class="'+(r.due && r.due < today ? 'chip chip-cancelada' : (r.due ? 'chip chip-emitida' : 'trk-pill mut'))+'">'+chipTxt+'</span>' +
+          '<button type="button" class="btn btn-sm pn-rec-open" data-hid="'+escapeHtml(r.h.id)+'">Abrir</button></div>';
+      });
+      if(rcv.length > 6) c0 += '<div class="pn-empty">…e mais '+(rcv.length - 6)+' parcela(s). Veja nas propostas vendidas do Histórico.</div>';
+    }
+    c0 += '</div>';
     // coluna 2: continuar de onde parou
     var c2 = '<div class="pn-card"><h3>Continuar de onde parou</h3>', dr = draft(), shown = {};
     if(draftHasContent(dr, state.mode)){
@@ -4449,7 +4500,7 @@
         c3 += '</div>';
       }
     }
-    root.innerHTML = html + '<div class="pn-two">' + c1 + c2 + c3 + '</div>';
+    root.innerHTML = html + '<div class="pn-two">' + c0 + c1 + c2 + c3 + '</div>';
   }
   function goHistory(chip, follow){
     historyChip = chip || "all";
@@ -4539,6 +4590,8 @@
     var closePdfMenu = function(){ pm.hidden = true; pmb.setAttribute("aria-expanded", "false"); };
     pmb.addEventListener("click", function(e){ e.stopPropagation(); pm.hidden = !pm.hidden; pmb.setAttribute("aria-expanded", pm.hidden ? "false" : "true"); });
     document.getElementById("pdfm-download").addEventListener("click", function(){ closePdfMenu(); document.getElementById("btn-download").click(); });
+    document.getElementById("pdfm-check").addEventListener("click", function(){ closePdfMenu(); exportCheckPdf(); });
+    document.getElementById("foot-check").addEventListener("click", exportCheckPdf);
     document.getElementById("btn-share").addEventListener("click", closePdfMenu);
     document.addEventListener("click", function(e){ if(!pm.hidden && !e.target.closest("#pdf-split")) closePdfMenu(); });
     document.addEventListener("keydown", function(e){
@@ -4563,6 +4616,7 @@
       }
       if((b = e.target.closest(".pn-contact"))) return contactDialog(b.getAttribute("data-hid"));
       if((b = e.target.closest(".pn-open"))) return openHistoryEntry(b.getAttribute("data-hid"));
+      if((b = e.target.closest(".pn-rec-open"))){ trackOpenId = b.getAttribute("data-hid"); setActiveTab("historico"); renderHistoryList(); var pnl0 = document.querySelector(".form-panel"); if(pnl0) pnl0.scrollTop = 0; return; }
       if((b = e.target.closest(".pn-draft"))){ setActiveTab(STEP_TABS[parseInt(b.getAttribute("data-step"), 10) || 0]); }
     });
   }
@@ -6650,21 +6704,24 @@
       if(existing.status === "vendida" && state.mode === "cabos") reconcileStockForEdit(existing.draft.items, dr.items);
       // Nova revisão (rev00 -> rev01): a versão que estava emitida fica guardada em revisionLog
       // em vez de ser sobrescrita — nada que já foi emitido se perde.
-      if(state.mode === "projeto" && (Number(existing.draft.revision)||0) !== (Number(dr.revision)||0)){
+      var snapNew = snapshotDraft(dr);
+      var revBumped = state.mode === "projeto" && (Number(existing.draft.revision)||0) !== (Number(dr.revision)||0);
+      var cabChanged = state.mode === "cabos" && !deepEq(existing.draft, snapNew);
+      if(revBumped || cabChanged){
         if(!Array.isArray(existing.revisionLog)) existing.revisionLog = [];
-        existing.revisionLog.push({ rev: Number(existing.draft.revision)||0, savedAt: existing.savedAt, draft: existing.draft });
+        existing.revisionLog.push({ rev: revBumped ? (Number(existing.draft.revision)||0) : null, savedAt: existing.savedAt, draft: existing.draft });
       }
-      existing.draft = snapshotDraft(dr);
+      existing.draft = snapNew;
       existing.mode = state.mode;
       existing.savedAt = todayISO();
-      if(existing.status === "vendida" && existing.mode === "projeto") ensureTrack(existing);   // revisão depois de fechar: atualiza o contratado e registra o ajuste
+      if(existing.status === "vendida") ensureTrack(existing);   // revisão depois de fechar: atualiza o contratado e registra o ajuste
       // proposta baixada de novo com o retorno já vencido (ou sem data): considera reenviada e agenda novo retorno
-      if(existing.status === "emitida" && !existing.acceptedAt && (!existing.followUpAt || existing.followUpAt <= todayISO())) existing.followUpAt = addDaysISO(todayISO(), FOLLOWUP_DAYS);
+      if(existing.status === "emitida" && !existing.acceptedAt && (!existing.followUpAt || existing.followUpAt <= todayISO())) existing.followUpAt = addDaysISO(todayISO(), followDays(existing.mode));
     } else {
       state.proposalHistory.unshift({
         id: genId(), number: dr.number, mode: state.mode, status: "emitida",
         savedAt: todayISO(), draft: snapshotDraft(dr),
-        archived: false, archiveLog: [], followUpAt: addDaysISO(todayISO(), FOLLOWUP_DAYS), log: []
+        archived: false, archiveLog: [], followUpAt: addDaysISO(todayISO(), followDays(state.mode)), log: [], sentAt: "", sentVia: ""
       });
     }
     upsertClientFromDraft(dr.client);
@@ -6764,13 +6821,15 @@
              mb("hist-duplicate", "Duplicar", "Cria uma proposta nova com os mesmos itens e condições, número novo e cliente em branco") +
              mb("hist-cancel", "Cancelar proposta") + mb("hist-archive", "Arquivar");
     } else if(h.status === "vendida"){
-      if(h.mode === "projeto") primary = '<button type="button" class="btn btn-sm hist-track" data-hid="'+h.id+'">Acompanhar</button>';
+      primary = '<button type="button" class="btn btn-sm hist-track" data-hid="'+h.id+'">'+(h.mode === "projeto" ? "Acompanhar" : "Recebimentos")+'</button>';
       menu = mb("hist-duplicate", "Duplicar", "Cria uma proposta nova com os mesmos itens e condições, número novo e cliente em branco") +
              mb("hist-unsell", "Desfazer venda") + mb("hist-archive", "Arquivar");
     } else if(h.status === "cancelada"){
       primary = '<button type="button" class="btn btn-sm hist-reopen" data-hid="'+h.id+'">Reabrir</button>';
       menu = mb("hist-duplicate", "Duplicar", "Cria uma proposta nova com os mesmos itens e condições, número novo e cliente em branco") + mb("hist-archive", "Arquivar");
     }
+    if(!opts.archived && h.status === "emitida") menu = mb("hist-sent", h.sentAt ? "Editar envio ao cliente" : "Marcar como enviada", "Registra quando e por onde a proposta foi enviada; o retorno passa a contar daí") + menu;
+    if((h.revisionLog || []).length) menu += mb("hist-versions", "Versões anteriores ("+h.revisionLog.length+")", "Valores e PDF das versões que foram substituídas");
     var actions = primary + mb("hist-open", "Abrir") +
       '<details class="hist-more"><summary class="btn-ghost btn-sm" aria-label="Mais ações" title="Mais ações">⋯</summary><div class="hist-menu">'+menu+'</div></details>';
     var reasonEntry = !opts.archived ? lastArchiveReason(h) : null;
@@ -6788,13 +6847,17 @@
     var dr0 = h.draft || {}, cl0 = dr0.client || {};
     var what = h.mode === "projeto" ? (dr0.subject || "") : ((dr0.items || []).length ? (dr0.items.length+(dr0.items.length === 1 ? " item" : " itens")) : "");
     var revInfo = (h.mode==="projeto" && ((Number(dr0.revision)||0) > 0 || (h.revisionLog && h.revisionLog.length)))
-      ? '<div class="hr-sub">'+revLabel(dr0)+(h.revisionLog && h.revisionLog.length ? ' · '+h.revisionLog.length+' anterior(es)' : '')+'</div>' : '';
+      ? '<div class="hr-sub">'+revLabel(dr0)+(h.revisionLog && h.revisionLog.length ? ' · '+h.revisionLog.length+' anterior(es)' : '')+'</div>'
+      : ((h.mode==="cabos" && h.revisionLog && h.revisionLog.length) ? '<div class="hr-sub">versão '+(h.revisionLog.length+1)+' · '+h.revisionLog.length+' anterior(es)</div>' : '');
+    var sentLine = (h.status === "emitida" && h.sentAt !== undefined)
+      ? (h.sentAt ? '<div class="hr-sub">Enviada em '+dateBR(h.sentAt)+(h.sentVia ? ' ('+escapeHtml(labelOf(SENT_VIA, h.sentVia))+')' : '')+'</div>'
+                  : '<div class="hr-sub" style="color:var(--accent); font-weight:600;">Ainda não enviada ao cliente</div>') : '';
     return (
       '<div class="item-card hist-row" data-hid="'+h.id+'">' +
         '<div class="hr-num">'+escapeHtml(h.number)+revInfo+'</div>' +
         '<div class="hr-main"><div class="hr-client"><span class="av av-s" aria-hidden="true">'+escapeHtml(avatarInitial(cl0.name))+'</span><span>'+escapeHtml(cl0.name||"Sem cliente")+'</span></div>' +
           (what ? '<div class="hr-sub">'+escapeHtml(what)+'</div>' : '') +
-          followUpLineHtml(h) + lostLine + mgLine + ((h.status === "vendida" && h.mode === "projeto") ? trackCardLine(h) : "") +
+          sentLine + followUpLineHtml(h) + lostLine + mgLine + (h.status === "vendida" ? trackCardLine(h) : "") +
           (reasonEntry ? '<div class="hr-sub" style="font-style:italic;">Desarquivada em '+dateBR(reasonEntry.at)+': "'+escapeHtml(reasonEntry.reason)+'"</div>' : '') +
           logHtml +
         '</div>' +
@@ -6850,6 +6913,8 @@
   }
   function diffDays(a, b){ return Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 86400000); }
   var FOLLOWUP_DAYS = 7;
+  function followDays(mode){ var f = state.company && state.company.followDays, n = f && Number(f[mode || state.mode]); return n > 0 ? Math.round(n) : FOLLOWUP_DAYS; }
+  var SENT_VIA = [["whatsapp","WhatsApp"],["email","E-mail"],["pessoalmente","Pessoalmente"],["outro","Outro"]];
   function addLog(hh, text){
     if(!Array.isArray(hh.log)) hh.log = [];
     hh.log.push({ id:genId(), at:todayISO(), text:text });
@@ -6896,6 +6961,51 @@
     if(!fi) return '<div style="font-size:11.5px; color:var(--ink-faint); margin-top:3px;">Sem data de retorno definida</div>';
     var txt = fi.kind === "today" ? "hoje" : fi.kind === "late" ? "atrasado "+fi.days+(fi.days > 1 ? " dias" : " dia") : "em "+fi.days+(fi.days > 1 ? " dias" : " dia");
     return '<div style="font-size:11.5px; margin-top:3px; font-weight:600; color:'+(fi.kind === "future" ? 'var(--ink-soft)' : 'var(--danger)')+';">Retorno ao cliente: '+dateBR(hh.followUpAt)+' ('+txt+')</div>';
+  }
+  function sentDialog(hid){
+    var hh = findHistoryEntry(hid);
+    if(!hh) return;
+    openDialog({ title:(hh.sentAt ? "Editar envio — " : "Marcar como enviada — ") + hh.number, intro:"Anote quando e como a proposta foi enviada ao cliente. O retorno passa a contar a partir dessa data.", okLabel:"Salvar",
+      fields:[
+        { id:"at", label:"Data do envio", type:"date", value:hh.sentAt || todayISO(), required:true },
+        { id:"via", label:"Enviada por", type:"select", options:SENT_VIA, value:hh.sentVia || "whatsapp" },
+        { id:"next", label:"Próximo retorno", type:"date", value:addDaysISO(hh.sentAt || todayISO(), followDays(hh.mode)) }
+      ],
+      onOk:function(v){
+        if(v.at > todayISO()) return "A data do envio não pode ser futura.";
+        hh.sentAt = v.at; hh.sentVia = v.via;
+        if(v.next) hh.followUpAt = v.next;
+        addLog(hh, "Enviada ao cliente (" + labelOf(SENT_VIA, v.via) + ") em " + dateBR(v.at));
+        renderHistoryList(); scheduleSave();
+        toast("Envio registrado" + (v.next ? " — retorno em " + dateBR(v.next) : ""));
+      }});
+  }
+  function versionLabel(h, e, i){ return h.mode === "projeto" ? "Revisão rev" + String(e.rev || 0).padStart(2, "0") : "Versão " + (i + 1); }
+  function versionsDialog(hid){
+    var hh = findHistoryEntry(hid);
+    if(!hh || !(hh.revisionLog || []).length){ toast("Esta proposta não tem versões anteriores"); return; }
+    var log = hh.revisionLog, cur = calcTotals(hh.draft).total, rows = [], next = cur;
+    var curLabel = hh.mode === "projeto" ? revLabel(hh.draft) : "Versão " + (log.length + 1);
+    rows.push('<div class="ver-row"><div><b>' + escapeHtml(curLabel) + ' (atual)</b><div class="cli-sub">Salva em ' + dateBR(hh.savedAt) + '</div></div><div class="ver-val">' + fmtBRL(cur) + '</div><span></span></div>');
+    for(var i = log.length - 1; i >= 0; i--){
+      var e = log[i], t = calcTotals(e.draft).total, diff = r2(next - t);
+      rows.push('<div class="ver-row"><div><b>' + escapeHtml(versionLabel(hh, e, i)) + '</b><div class="cli-sub">Salva em ' + dateBR(e.savedAt) + (diff ? ' · a seguinte ficou ' + (diff > 0 ? fmtBRL(diff) + ' maior' : fmtBRL(-diff) + ' menor') : ' · mesmo valor da seguinte') + '</div></div><div class="ver-val">' + fmtBRL(t) + '</div>' +
+        '<button type="button" class="btn btn-soft btn-sm ver-pdf" data-hid="' + escapeHtml(hh.id) + '" data-vi="' + i + '">Baixar PDF</button></div>');
+      next = t;
+    }
+    openDialog({ title:"Versões anteriores — " + hh.number, intro:"Nada que foi emitido se perde: cada vez que a proposta é alterada e emitida de novo, a versão anterior fica guardada aqui. Os PDFs saem marcados como VERSÃO ANTERIOR.", okLabel:"Fechar", fields:[], onOk:function(){} });
+    var dlg = document.querySelector("#dlg-root .dlg"), err = document.getElementById("dlg-err");
+    if(dlg && err){ var box = document.createElement("div"); box.className = "ver-list"; box.innerHTML = rows.join(""); dlg.insertBefore(box, err); }
+    var cn = document.getElementById("dlg-cancel"); if(cn) cn.style.display = "none";
+  }
+  function versionPdf(hid, vi){
+    var hh = findHistoryEntry(hid), e = hh && (hh.revisionLog || [])[vi];
+    if(!e){ toast("Versão não encontrada"); return; }
+    var lab = versionLabel(hh, e, vi);
+    buildFullProposalPdfBytes({ dr:JSON.parse(JSON.stringify(e.draft)), mode:hh.mode, stamp:"VERSÃO ANTERIOR (" + lab + ") — SUBSTITUÍDA" }).then(function(bytes){
+      downloadBlob(new Blob([bytes], { type:"application/pdf" }), (hh.number || "proposta") + "_" + lab.replace(/\s+/g, "") + "_anterior.pdf");
+      toast("PDF da versão anterior baixado");
+    }).catch(function(){ toast("Falha ao gerar o PDF da versão"); });
   }
   function contactDialog(hid){
     var hh = findHistoryEntry(hid);
@@ -7041,7 +7151,7 @@
     updateHistBadge();
     // ficha de acompanhamento aberta: ela ocupa o lugar da lista (e esconde busca e filtros)
     var trackEntry = trackOpenId ? findHistoryEntry(trackOpenId) : null;
-    if(trackEntry && !(trackEntry.status === "vendida" && trackEntry.mode === "projeto" && trackEntry.mode === state.mode)) { trackEntry = null; trackOpenId = null; }
+    if(trackEntry && !(trackEntry.status === "vendida" && trackEntry.mode === state.mode)) { trackEntry = null; trackOpenId = null; }
     ["history-search","hist-filters","hist-morefilters"].forEach(function(id){ var el = document.getElementById(id); if(el) el.style.display = trackEntry ? "none" : ""; });
     var srow = document.querySelector(".hist-searchrow"); if(srow) srow.style.display = trackEntry ? "none" : "";
     var hfc = document.getElementById("hf-count"); if(hfc){ var nf = ["from","to","min","max"].filter(function(k){ return historyFilters[k] !== ""; }).length + (historyFilters.follow ? 1 : 0); hfc.textContent = nf ? String(nf) : ""; }
@@ -7145,7 +7255,51 @@
     return { parcels:out, contracted:t.total };
   }
   // Cria a ficha ou, se já existe (revisão depois de fechar), atualiza valores e parcelas mantendo os recebimentos e registrando o ajuste
+  // Prazo combinado em dias, lido do texto de pagamento ("28 dias, data da fatura"); 0 para "à vista"; null se não der para saber
+  function cabosDueDays(dr){
+    var t = String((dr && dr.conditions && dr.conditions.pagamento) || "").toLowerCase();
+    var m = /(\d{1,3})\s*dias/.exec(t);
+    if(m) return Number(m[1]);
+    return /vista/.test(t) ? 0 : null;
+  }
+  // Divide o total em n parcelas iguais (a última fecha os centavos); first vazio = sem datas
+  function splitParcels(total, n, first, gap){
+    n = Math.max(1, Math.min(12, Math.round(Number(n)) || 1)); gap = Math.max(1, Math.round(Number(gap)) || 28);
+    var each = r2(total / n), pctEach = r2(100 / n), out = [], sumA = 0, sumP = 0;
+    for(var i = 0; i < n; i++){
+      var last = i === n - 1, a = last ? r2(total - sumA) : each, pc = last ? r2(100 - sumP) : pctEach;
+      sumA = r2(sumA + a); sumP = r2(sumP + pc);
+      out.push({ id:"pc-" + i, label:n === 1 ? "Pagamento" : (i + 1) + "ª parcela", pct:pc, amount:a, due:first ? addDaysISO(first, gap * i) : "", payments:[] });
+    }
+    return out;
+  }
+  function ensureTrackCabos(hh){
+    var total = calcTotals(hh.draft).total;
+    if(!isObj(hh.track)){
+      var d0 = cabosDueDays(hh.draft), base = hh.soldAt || todayISO();
+      var pg = String((hh.draft.conditions && hh.draft.conditions.pagamento) || "").trim();
+      var ps = splitParcels(total, 1, d0 != null ? addDaysISO(base, d0) : "", 28);
+      if(pg) ps[0].label = pg.length > 44 ? pg.slice(0, 41) + "…" : pg;
+      hh.track = { contracted:total, parcels:ps, infoAt:"", deliveredAt:"", adjustments:[] };
+      return hh.track;
+    }
+    var tr = hh.track;
+    if(!Array.isArray(tr.parcels)) tr.parcels = [];
+    if(!Array.isArray(tr.adjustments)) tr.adjustments = [];
+    if(r2(tr.contracted) !== total){
+      tr.adjustments.push({ id:genId(), at:todayISO(), from:r2(tr.contracted), to:total, rev:0 });
+      tr.contracted = total;
+      var ps2 = tr.parcels.filter(function(p){ return !p.legacy; }), acc = 0;
+      ps2.forEach(function(p, i){
+        var last = i === ps2.length - 1;
+        p.amount = last ? r2(total - acc) : r2(total * (Number(p.pct) || 0) / 100);
+        acc = r2(acc + p.amount);
+      });
+    }
+    return tr;
+  }
   function ensureTrack(hh){
+    if(hh && hh.mode === "cabos" && isObj(hh.draft)) return ensureTrackCabos(hh);
     if(!hh || hh.mode !== "projeto" || !isObj(hh.draft)) return null;
     var nb = buildTrackParcels(hh.draft);
     if(!isObj(hh.track)){
@@ -7191,6 +7345,12 @@
     return { aceite:aceite, p1At:p1At, info:info, start:start, pred:pred, delivered:delivered, finalAt:finalAt, days:days, unit:unit, first:first, last:last };
   }
   function trackStatus(hh){
+    if(hh.mode === "cabos"){
+      var cs = trackSummary(hh);
+      if(cs.remaining <= 0.004) return { kind:"ok", text:"Quitada" };
+      var lateP = ((hh.track && hh.track.parcels) || []).some(function(p){ var q = parcelStatus(p); return q.rem > 0 && p.due && p.due < todayISO(); });
+      return lateP ? { kind:"bad", text:"Pagamento atrasado" } : { kind:"warn", text:"A receber" };
+    }
     var s = trackSteps(hh), sum = trackSummary(hh);
     if(sum.remaining <= 0.004 && s.delivered) return { kind:"ok", text:"Concluída" };
     if(!s.aceite) return { kind:"warn", text:"Aguardando aceite" };
@@ -7201,7 +7361,7 @@
   }
   function trkPill(t, k){ return '<span class="trk-pill ' + k + '">' + escapeHtml(t) + '</span>'; }
   function trackCardLine(hh){
-    if(!hh.track) return '<div style="font-size:11.5px; color:var(--ink-faint); margin-top:3px;">Acompanhamento ainda não aberto</div>';
+    if(!hh.track) return '<div style="font-size:11.5px; color:var(--ink-faint); margin-top:3px;">' + (hh.mode === "cabos" ? "Recebimento ainda não aberto" : "Acompanhamento ainda não aberto") + '</div>';
     var s = trackSummary(hh), st = trackStatus(hh);
     var pctRec = s.contracted > 0 ? Math.max(0, Math.min(100, Math.round(s.received / s.contracted * 100))) : 0;
     return '<div class="barra" title="'+pctRec+'% recebido"><span style="width:'+pctRec+'%"></span></div><div style="font-size:11.5px; margin-top:4px; color:var(--ink-soft);">Recebido <b>' + fmtBRL(s.received) + '</b> de ' + fmtBRL(s.contracted) + ' · falta <b>' + fmtBRL(s.remaining) + '</b> ' + trkPill(st.text, st.kind) + '</div>';
@@ -7211,24 +7371,27 @@
   }
   function renderTrackFicha(hh){
     if(!hh.track){ ensureTrack(hh); scheduleSave(); }
-    var tr = hh.track, sum = trackSummary(hh), st = trackStatus(hh), s = trackSteps(hh), dr = hh.draft, hid = escapeHtml(hh.id);
+    var cab = hh.mode === "cabos";
+    var tr = hh.track, sum = trackSummary(hh), st = trackStatus(hh), s = cab ? null : trackSteps(hh), dr = hh.draft, hid = escapeHtml(hh.id);
     var cname = (dr.client && dr.client.name) || "Sem cliente";
+    var nIt = (dr.items || []).length;
+    var subTxt = cab ? (nIt + (nIt === 1 ? " item" : " itens")) : (escapeHtml(dr.subject || "Projeto") + ' · ' + revLabel(dr));
     var h = '<div class="trk"><button type="button" class="btn-ghost btn-sm trk-back">Voltar ao histórico</button>';
     h += '<div class="trk-box trk-hd"><span class="av">' + escapeHtml(avatarInitial(cname)) + '</span><div class="who"><div class="cli-name">' + escapeHtml(hh.number) + ' · ' + escapeHtml(cname) + '</div>' +
-      '<div class="cli-sub">' + escapeHtml(dr.subject || "Projeto") + ' · ' + revLabel(dr) + ' · vendida em ' + dateBR(hh.soldAt || hh.savedAt) + '</div></div>' + trkPill(st.text, st.kind) + '</div>';
+      '<div class="cli-sub">' + subTxt + ' · vendida em ' + dateBR(hh.soldAt || hh.savedAt) + '</div></div>' + trkPill(st.text, st.kind) + '</div>';
     h += '<div class="trk-cards"><div class="trk-card"><span class="trk-ic" style="--ic:var(--i-file);"></span><div><small>Contratado</small><b>' + fmtBRL(sum.contracted) + '</b></div></div>' +
       '<div class="trk-card rec"><span class="trk-ic" style="--ic:var(--i-check);"></span><div><small>Recebido</small><b style="color:var(--good);">' + fmtBRL(sum.received) + '</b></div></div>' +
       '<div class="trk-card rem' + (sum.remaining > 0 ? '' : ' zero') + '"><span class="trk-ic" style="--ic:var(--i-clock);"></span><div><small>A receber</small><b style="color:' + (sum.remaining > 0 ? 'var(--accent)' : 'var(--good)') + ';">' + fmtBRL(sum.remaining) + '</b></div></div></div>';
     h += '<div class="trk-box"><div class="trk-prog"><div class="trk-bar" role="progressbar" aria-valuenow="' + sum.pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + sum.pct + '%;"></i></div><b>' + sum.pct + '% recebido</b></div>' +
       (sum.over > 0 ? '<div class="cli-sub" style="margin-top:6px; color:var(--danger);">Recebido ' + fmtBRL(sum.over) + ' a mais que o contratado</div>' : '');
     var pctSum = (tr.parcels || []).filter(function(p){ return !p.legacy; }).reduce(function(a, p){ return a + (Number(p.pct) || 0); }, 0);
-    if(Math.abs(pctSum - 100) > 0.01 && (dr.payment && dr.payment.parcels && dr.payment.parcels.length)) h += '<div class="hint" style="color:var(--danger); margin-top:8px;">As parcelas da proposta somam ' + fmtNum(pctSum, 2) + '%, e não 100%. O saldo foi ajustado na última parcela; corrija na aba Condições.</div>';
+    if(!cab && Math.abs(pctSum - 100) > 0.01 && (dr.payment && dr.payment.parcels && dr.payment.parcels.length)) h += '<div class="hint" style="color:var(--danger); margin-top:8px;">As parcelas da proposta somam ' + fmtNum(pctSum, 2) + '%, e não 100%. O saldo foi ajustado na última parcela; corrija na aba Condições.</div>';
     h += '</div>';
-    h += '<div class="trk-box"><div class="trk-sec parc">Parcelas</div><div class="trk-row trk-head"><span>Quando</span><span>Valor (R$)</span><span>Previsão</span><span>Situação</span><span></span></div>';
+    h += '<div class="trk-box"><div class="trk-sec parc">Parcelas' + (cab ? '<button type="button" class="btn-ghost btn-sm trk-split" style="margin-left:auto;">Dividir em parcelas</button>' : '') + '</div><div class="trk-row trk-head"><span>' + (cab ? 'Parcela' : 'Quando') + '</span><span>Valor (R$)</span><span>' + (cab ? 'Vencimento' : 'Previsão') + '</span><span>Situação</span><span></span></div>';
     (tr.parcels || []).forEach(function(p, i){
       var ps = parcelStatus(p);
       h += '<div class="trk-row"><span>' + escapeHtml(p.label) + (p.legacy ? ' <span class="cli-sub">(parcela que saiu da proposta, com recebimento)</span>' : '') + '</span><span>' + fmtBRL(p.amount) + '</span>' +
-        '<span><input type="date" class="trk-due" data-pi="' + i + '" value="' + escapeHtml(p.due || "") + '" aria-label="Previsão de recebimento"></span><span>' + trkPill(ps.text, ps.kind) + '</span>' +
+        '<span><input type="date" class="trk-due" data-pi="' + i + '" value="' + escapeHtml(p.due || "") + '" aria-label="' + (cab ? 'Vencimento' : 'Previsão de recebimento') + '"></span><span>' + trkPill(ps.text, ps.kind) + '</span>' +
         '<span>' + (ps.rem > 0 ? '<button type="button" class="btn btn-soft btn-sm trk-pay" data-pi="' + i + '">Registrar recebimento</button>' : '') + '</span></div>';
       if((p.payments || []).length){
         h += '<div class="trk-pays">' + p.payments.map(function(x){
@@ -7240,25 +7403,69 @@
       }
     });
     h += '</div>';
-    h += '<div class="trk-box"><div class="trk-sec etp">Etapas</div><div class="trk-steps">';
-    var nextSet = false;
-    function cls(done){ if(done) return "ok"; if(!nextSet){ nextSet = true; return "next"; } return ""; }
-    function act(c, done, t1, t2){ return '<button type="button" class="' + (done ? 'btn-ghost btn-sm ' : 'btn btn-soft btn-sm ') + c + '">' + (done ? t1 : t2) + '</button>'; }
-    h += stepHtml(cls(!!s.aceite), "Aceite da proposta", s.aceite ? dateBR(s.aceite) : "pendente", act("trk-accept", !!s.aceite, "Editar", "Registrar aceite"));
-    h += stepHtml(cls(!!s.p1At), "Parcela inicial recebida", s.p1At ? dateBR(s.p1At) : (s.first ? "falta receber " + fmtBRL(s.first.rem) : "—"), "");
-    h += stepHtml(cls(!!s.info), "Informações e documentos recebidos", s.info ? dateBR(s.info) : "falta receber", act("trk-info", !!s.info, "Editar", "Marcar como recebidas"));
-    h += stepHtml(cls(!!s.start), "Início da elaboração", s.start ? dateBR(s.start) : "depois das três etapas acima", "");
-    h += stepHtml(cls(!!s.delivered), "Entrega do projeto", s.delivered ? dateBR(s.delivered) : (s.pred ? "prevista " + dateBR(s.pred) + " (" + s.days + " dias " + s.unit + ")" : (s.days ? "prazo: " + s.days + " dias " + s.unit + " após o início" : "sem prazo definido")),
-      act("trk-delivered", !!s.delivered, "Editar", "Marcar como entregue"));
-    h += stepHtml(cls(!!s.finalAt), "Parcela final recebida", s.finalAt ? dateBR(s.finalAt) : (s.last ? "falta receber " + fmtBRL(s.last.rem) : "—"), "");
-    h += '</div></div>';
+    if(!cab){
+      h += '<div class="trk-box"><div class="trk-sec etp">Etapas</div><div class="trk-steps">';
+      var nextSet = false;
+      function cls(done){ if(done) return "ok"; if(!nextSet){ nextSet = true; return "next"; } return ""; }
+      function act(c, done, t1, t2){ return '<button type="button" class="' + (done ? 'btn-ghost btn-sm ' : 'btn btn-soft btn-sm ') + c + '">' + (done ? t1 : t2) + '</button>'; }
+      h += stepHtml(cls(!!s.aceite), "Aceite da proposta", s.aceite ? dateBR(s.aceite) : "pendente", act("trk-accept", !!s.aceite, "Editar", "Registrar aceite"));
+      h += stepHtml(cls(!!s.p1At), "Parcela inicial recebida", s.p1At ? dateBR(s.p1At) : (s.first ? "falta receber " + fmtBRL(s.first.rem) : "—"), "");
+      h += stepHtml(cls(!!s.info), "Informações e documentos recebidos", s.info ? dateBR(s.info) : "falta receber", act("trk-info", !!s.info, "Editar", "Marcar como recebidas"));
+      h += stepHtml(cls(!!s.start), "Início da elaboração", s.start ? dateBR(s.start) : "depois das três etapas acima", "");
+      h += stepHtml(cls(!!s.delivered), "Entrega do projeto", s.delivered ? dateBR(s.delivered) : (s.pred ? "prevista " + dateBR(s.pred) + " (" + s.days + " dias " + s.unit + ")" : (s.days ? "prazo: " + s.days + " dias " + s.unit + " após o início" : "sem prazo definido")),
+        act("trk-delivered", !!s.delivered, "Editar", "Marcar como entregue"));
+      h += stepHtml(cls(!!s.finalAt), "Parcela final recebida", s.finalAt ? dateBR(s.finalAt) : (s.last ? "falta receber " + fmtBRL(s.last.rem) : "—"), "");
+      h += '</div></div>';
+    }
     if((tr.adjustments || []).length){
       h += '<div class="trk-box"><div class="trk-sec adj">Alterações no valor contratado</div>' + tr.adjustments.map(function(a){
-        return '<div class="trk-adj">' + dateBR(a.at) + ' — de ' + fmtBRL(a.from) + ' para ' + fmtBRL(a.to) + ' (revisão rev' + String(a.rev || 0).padStart(2, "0") + ')</div>';
+        return '<div class="trk-adj">' + dateBR(a.at) + ' — de ' + fmtBRL(a.from) + ' para ' + fmtBRL(a.to) + (cab ? '' : ' (revisão rev' + String(a.rev || 0).padStart(2, "0") + ')') + '</div>';
       }).join("") + '</div>';
     }
-    h += '<div class="trk-note">O prazo de entrega só começa a contar depois do aceite, da parcela inicial e das informações, como diz a cláusula da proposta. Dias úteis consideram segunda a sexta (feriados não entram na conta).</div></div>';
+    if(cab){
+      var pg = String((dr.conditions && dr.conditions.pagamento) || "").trim();
+      h += '<div class="trk-note">' + (pg ? 'Pagamento combinado na proposta: ' + escapeHtml(pg) + '. ' : '') + 'Ajuste vencimentos e parcelas conforme o combinado com o cliente; cada recebimento fica registrado e só pode ser anulado com motivo.</div></div>';
+    } else {
+      h += '<div class="trk-note">O prazo de entrega só começa a contar depois do aceite, da parcela inicial e das informações, como diz a cláusula da proposta. Dias úteis consideram segunda a sexta (feriados não entram na conta).</div></div>';
+    }
     return h;
+  }
+  function splitDialog(hid){
+    var hh = trkEntry(hid); if(!hh) return;
+    if(hh.track.parcels.some(function(p){ return activePays(p).length; })){ toast("Já há recebimento registrado: anule-o antes de refazer as parcelas"); return; }
+    var base = hh.soldAt || todayISO(), d0 = cabosDueDays(hh.draft), p0 = hh.track.parcels[0];
+    var opts = []; for(var i = 1; i <= 12; i++) opts.push([String(i), i === 1 ? "1 (à vista ou parcela única)" : i + " parcelas"]);
+    openDialog({ title:"Dividir em parcelas — " + hh.number, intro:"Divide o valor contratado (" + fmtBRL(hh.track.contracted) + ") em parcelas iguais; a última ajusta os centavos.", okLabel:"Aplicar",
+      fields:[
+        { id:"n", label:"Número de parcelas", type:"select", options:opts, value:String(hh.track.parcels.length || 1) },
+        { id:"first", label:"Vencimento da 1ª parcela", type:"date", value:(p0 && p0.due) || (d0 != null ? addDaysISO(base, d0) : "") },
+        { id:"gap", label:"Dias entre as parcelas", type:"number", value:"28" }
+      ],
+      onOk:function(v){
+        var gap = Math.round(Number(v.gap));
+        if(!(gap >= 1)) return "Informe os dias entre as parcelas (1 ou mais).";
+        hh.track.parcels = splitParcels(hh.track.contracted, v.n, v.first, gap);
+        renderHistoryList(); scheduleSave(); toast("Parcelas atualizadas");
+      }});
+  }
+  function sellCabosDialog(h){
+    var d0 = cabosDueDays(h.draft), opts = []; for(var i = 1; i <= 12; i++) opts.push([String(i), i === 1 ? "1 (à vista ou parcela única)" : i + " parcelas"]);
+    openDialog({ title:"Marcar vendida — " + h.number, intro:"Dá baixa no estoque dos itens que casarem com o catálogo e abre o controle de recebimento (contas a receber).", okLabel:"Marcar vendida",
+      fields:[
+        { id:"n", label:"Número de parcelas", type:"select", options:opts, value:"1" },
+        { id:"first", label:"Vencimento da 1ª parcela (opcional)", type:"date", value:d0 != null ? addDaysISO(todayISO(), d0) : "" },
+        { id:"gap", label:"Dias entre as parcelas", type:"number", value:"28" }
+      ],
+      onOk:function(v){
+        var hh = findHistoryEntry(h.id);
+        if(!hh) return "Proposta não encontrada.";
+        if(hh.status === "vendida") return "Essa proposta já está marcada como vendida.";
+        var gap = Math.round(Number(v.gap));
+        if(Number(v.n) > 1 && !(gap >= 1)) return "Informe os dias entre as parcelas (1 ou mais).";
+        sellEntry(hh);
+        if(hh.track) hh.track.parcels = splitParcels(hh.track.contracted, v.n, v.first, gap || 28);
+        renderHistoryList(); scheduleSave();
+      }});
   }
   function trkEntry(hid){ var hh = findHistoryEntry(hid); return (hh && hh.track) ? hh : null; }
   function payDialog(hid, pi){
@@ -7304,7 +7511,7 @@
   function sellFromHistory(hid){
     var h = findHistoryEntry(hid);
     if(!h) return;
-    if(h.mode !== "projeto") return markSold(hid);
+    if(h.mode !== "projeto"){ if(h.status === "vendida"){ toast("Essa proposta já está marcada como vendida"); return; } return markSold(hid); }
     if(h.status === "vendida"){ toast("Essa proposta já está marcada como vendida"); return; }
     openDialog({ title:"Marcar vendida — "+h.number, intro:"Se o cliente já aceitou, anote quando e como (opcional). Deixe a data em branco para só marcar como vendida.", okLabel:"Marcar vendida",
       fields:[
@@ -7326,8 +7533,8 @@
     var h = findHistoryEntry(hid);
     if(!h) return;
     if(h.status === "vendida"){ toast("Essa proposta já está marcada como vendida — o estoque não foi baixado de novo"); return; }
-    if(!confirm('Marcar a proposta '+h.number+(h.mode==="cabos" ? ' como vendida? Isso dá baixa no estoque dos itens que casarem com o catálogo.' : ' como vendida (fechada)?'))) return;
-    sellEntry(h);
+    if(h.mode === "cabos" && !window.__qa_native) return sellCabosDialog(h);
+    askYes('Marcar a proposta '+h.number+(h.mode==="cabos" ? ' como vendida? Isso dá baixa no estoque dos itens que casarem com o catálogo.' : ' como vendida (fechada)?'), function(){ sellEntry(h); }, { title:"Marcar vendida", okLabel:"Marcar vendida" });
   }
   function sellEntry(h){
     var negativeCount = 0, unmatched = [], ambiguous = [];
@@ -7341,7 +7548,7 @@
     h.status = "vendida";
     h.soldAt = todayISO();
     h.followUpAt = "";
-    if(h.mode === "projeto") ensureTrack(h);
+    ensureTrack(h);
     renderHistoryList();
     renderCatalogList();
     renderCatalogPicker();
@@ -7506,6 +7713,10 @@
       if((btn = e.target.closest(".hist-delete"))) return deleteProposalDialog(btn.getAttribute("data-hid"));
       if((btn = e.target.closest(".hist-track"))){ trackOpenId = btn.getAttribute("data-hid"); renderHistoryList(); var pnl = document.querySelector(".form-panel"); if(pnl) pnl.scrollTop = 0; return; }
       if(e.target.closest(".trk-back")){ trackOpenId = null; renderHistoryList(); return; }
+      if(e.target.closest(".trk-split")) return splitDialog(trackOpenId);
+      if((btn = e.target.closest(".hist-sent"))) return sentDialog(btn.getAttribute("data-hid"));
+      if((btn = e.target.closest(".hist-versions"))) return versionsDialog(btn.getAttribute("data-hid"));
+      if((btn = e.target.closest(".ver-pdf"))) return versionPdf(btn.getAttribute("data-hid"), parseInt(btn.getAttribute("data-vi"), 10));
       if((btn = e.target.closest(".trk-pay"))) return payDialog(trackOpenId, parseInt(btn.getAttribute("data-pi"), 10));
       if((btn = e.target.closest(".trk-void"))) return voidPayDialog(trackOpenId, parseInt(btn.getAttribute("data-pi"), 10), btn.getAttribute("data-pid"));
       if(e.target.closest(".trk-accept")) return acceptDialog(trackOpenId);
@@ -9429,13 +9640,28 @@
   // Monta os bytes do PDF da proposta atual (logo + QR Pix, se houver) — usado tanto pelo
   // download normal quanto pelo compartilhamento direto, pra não duplicar essa lógica.
   // Rejeita com {stage:"layout"} se a montagem falhar, ou sem stage se a geração do PDF falhar.
-  function buildFullProposalPdfBytes(){
-    var issuer = issuerInfo(draft());
+  // Executa fn com outro rascunho/modo "no lugar" do atual, só durante o trecho síncrono (nada é salvo nesse intervalo)
+  function withDraftCtx(o, fn){
+    if(!o || !o.dr) return fn();
+    var d0 = state.drafts[o.mode], m0 = state.mode;
+    state.drafts[o.mode] = o.dr; state.mode = o.mode;
+    try{ return fn(); } finally { state.drafts[o.mode] = d0; state.mode = m0; }
+  }
+  function addPdfStamp(layoutResult, text){
+    for(var p = 0; p < layoutResult.pageCount; p++){
+      layoutResult.ops.push({ page:p, t:"text", x:42, y:20, text:text, size:9, bold:true, mono:false, color:"#B23A34", tc:0 });
+    }
+  }
+  function buildFullProposalPdfBytes(opts){
+    opts = opts || {};
+    var ctxO = opts.dr ? { dr:opts.dr, mode:opts.mode } : null;
+    var issuer = withDraftCtx(ctxO, function(){ return issuerInfo(draft()); });
     var logoSrc = issuer.logo;
     return (logoSrc ? loadImage(logoSrc) : Promise.resolve(null)).then(function(logoImg){
-      var layoutResult;
+      var layoutResult, pixAmt;
       try{
-        layoutResult = buildProposalOps();
+        withDraftCtx(ctxO, function(){ layoutResult = buildProposalOps(); pixAmt = pixAmountFor(draft()); });
+        if(opts.stamp) addPdfStamp(layoutResult, opts.stamp);
       }catch(e){
         return Promise.reject({ stage:"layout" });
       }
@@ -9445,7 +9671,7 @@
           return { width:raw.width, height:raw.height, bytes: compressed||raw.bytes, useFlate: !!compressed };
         });
       })() : Promise.resolve(null);
-      var pixDataPromise = layoutResult.pixBox ? buildPixQrImageData(pixAmountFor(draft()), issuer.pix) : Promise.resolve(null);
+      var pixDataPromise = layoutResult.pixBox ? buildPixQrImageData(pixAmt, issuer.pix) : Promise.resolve(null);
 
       return Promise.all([logoDataPromise, pixDataPromise]).then(function(results){
         return buildVectorPdfBytes(layoutResult, results[0], results[1]);
@@ -9485,7 +9711,10 @@
         toast("Este navegador não permite compartilhar arquivos — baixe e anexe manualmente");
         return;
       }
-      navigator.share({ files:[file], title:"Proposta "+filename }).catch(function(err){
+      navigator.share({ files:[file], title:"Proposta "+filename }).then(function(){
+        var he = state.proposalHistory.find(function(x){ return x.number === draft().number; });
+        if(he && he.status === "emitida" && !he.sentAt){ he.sentAt = todayISO(); he.sentVia = "outro"; he.followUpAt = addDaysISO(todayISO(), followDays(he.mode)); addLog(he, "Compartilhada pelo aplicativo em " + dateBR(todayISO())); renderHistoryList(); scheduleSave(); }
+      }).catch(function(err){
         if(err && err.name === "AbortError") return; // usuário cancelou o compartilhamento
         toast("Não foi possível abrir o compartilhamento — baixe e anexe manualmente");
       });
@@ -9647,6 +9876,14 @@
     return missing;
   }
 
+  // PDF só para conferir: não registra no histórico, não agenda retorno, não usa a pasta de salvamento
+  function exportCheckPdf(){
+    var dr = draft(), missing = proposalMissingParts(dr);
+    buildFullProposalPdfBytes({ stamp:"CONFERÊNCIA — PROPOSTA AINDA NÃO EMITIDA" }).then(function(bytes){
+      downloadBlob(new Blob([bytes], { type:"application/pdf" }), (dr.number || "proposta") + (state.mode === "projeto" ? "_" + revLabel(dr) : "") + "_conferencia.pdf");
+      toast(missing.length ? "PDF de conferência baixado. Falta: " + missing.join("; ") : "PDF de conferência baixado — não foi registrado no histórico");
+    }).catch(function(err){ toast(err && err.stage === "layout" ? "Falha ao montar a proposta" : "Falha ao gerar o PDF"); });
+  }
   function exportProposalImage(){
     var dr = draft();
     var missing = proposalMissingParts(dr);
