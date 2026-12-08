@@ -4585,11 +4585,11 @@
       shown[dr.number] = true;
     }
     var rec = list.slice().sort(function(a, b){ var da = (a.draft && a.draft.date) || a.savedAt || "", db = (b.draft && b.draft.date) || b.savedAt || ""; return da < db ? 1 : da > db ? -1 : 0; })
-      .filter(function(hh){ return !shown[hh.number]; }).slice(0, 3);
+      .filter(function(hh){ return !shown[hh.number] && hh.status === "emitida"; }).slice(0, 3);   // só o que ainda está em andamento: vendidas e canceladas ficam no Histórico
     rec.forEach(function(hh){
       c2 += '<div class="pn-li"><div class="t"><b>'+escapeHtml(hh.number)+' · '+escapeHtml(hh.draft.client.name || "Sem cliente")+'</b><div>'+({ emitida:"Emitida", vendida:"Vendida", cancelada:"Cancelada" }[hh.status] || hh.status)+' em '+dateBR(hh.draft.date || hh.savedAt)+' · '+fmtBRL(calcTotals(hh.draft).total)+'</div></div><button type="button" class="btn btn-sm pn-open" data-hid="'+escapeHtml(hh.id)+'">Abrir</button></div>';
     });
-    if(!draftOpen && !rec.length) c2 += '<div class="pn-empty">Nenhuma proposta ainda. Comece pelo botão "+ Nova proposta".</div>';
+    if(!draftOpen && !rec.length) c2 += '<div class="pn-empty">'+(list.length ? "Nada em andamento. Propostas vendidas ou canceladas ficam no Histórico." : "Nenhuma proposta ainda. Comece pelo botão \"+ Nova proposta\".")+'</div>';
     c2 += '</div>';
     var c3 = "";
     if(isCab){
