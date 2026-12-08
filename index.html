@@ -899,6 +899,15 @@
   .rp-table th:first-child, .rp-table td:first-child{text-align:left; white-space:normal;}
   .rp-table tr.tot td{font-weight:700; border-top:2px solid var(--line-strong);}
   .rp-table .dim{color:var(--ink-faint);} .rp-table .bad{color:var(--danger);} .rp-table .good{color:var(--good);}
+  .rp-year{height:32px; padding:0 28px 0 11px; border:1px solid var(--line-strong); border-radius:8px; background-color:var(--paper-raised); color:var(--ink); font-size:12.5px; font-family:inherit;}
+  @media (max-width:900px){ .rp-year{min-height:38px;} .pn-head .btn{white-space:nowrap;} }
+  @media (max-width:600px){
+    .pn-li{flex-wrap:wrap; row-gap:6px;}
+    .pn-li .t{flex:1 1 100%;}
+    .pn-li .t div{white-space:normal; overflow:visible;}
+    .pn-li .chip, .pn-li .trk-pill{flex:0 0 auto;}
+    .pn-li .btn{margin-left:auto;}
+  }
   .rp-note{font-size:12px; color:var(--ink-soft); margin-top:8px; line-height:1.5;}
   .rp-block{margin-top:14px;}
   /* andamento dos recebimentos e detalhe do cliente */
@@ -1397,7 +1406,7 @@
 
       <div class="field-group pn" data-panel="relatorios">
         <div class="pn-head"><div><h2>Relatórios</h2><div class="pn-sub" id="rp-sub"></div></div><div class="pn-sp"></div>
-          <select id="rp-year" aria-label="Ano do relatório" style="padding:8px 10px; border:1px solid var(--line-strong); border-radius:8px; background:var(--paper); color:var(--ink);"></select>
+          <select id="rp-year" class="rp-year" aria-label="Ano do relatório"></select>
           <button type="button" class="btn btn-sm" id="rp-csv">Exportar CSV</button></div>
         <div id="rp-root"></div>
       </div>
