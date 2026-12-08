@@ -884,9 +884,10 @@
   .pn-two{display:grid; grid-template-columns:repeat(auto-fit, minmax(300px,1fr)); gap:14px;}
   .pn-card{background:var(--paper-raised); border:1px solid var(--line); border-radius:12px; padding:14px 16px;}
   .pn-card h3{font-size:15px; font-weight:600; margin-bottom:6px;}
-  .pn-li{display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--line);}
+  .pn-li{display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; padding:10px 0; border-top:1px solid var(--line);}
   .pn-li:first-of-type{border-top:0;}
-  .pn-li .t{flex:1; min-width:0;} .pn-li .t b{font-weight:600;}
+  .pn-li .t{flex:1 1 190px; min-width:0;} .pn-li .t b{font-weight:600;}
+  .pn-li .chip, .pn-li .trk-pill{flex:0 0 auto;} .pn-li .btn{margin-left:auto;}
   .pn-li .t div{font-size:12.5px; color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .pn-empty{color:var(--ink-soft); padding:6px 0;}
   .pn-sub-h{font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-faint); margin:10px 0 0;}
@@ -1277,9 +1278,9 @@
   .ver-row{display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:12px; align-items:center; padding:10px 12px; border-top:1px solid var(--line); font-size:13px;}
   .ver-row:first-child{border-top:0; background:var(--paper);}
   .ver-val{font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap;}
-  .pn-rsum{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:4px 0 10px;}
-  .pn-rsum > div{background:var(--paper); border-radius:10px; padding:9px 11px;}
-  .pn-rsum small{display:block; font-size:11.5px; font-weight:600; color:var(--ink-soft);}
+  .pn-rsum{display:grid; grid-template-columns:repeat(auto-fit,minmax(104px,1fr)); gap:10px; margin:4px 0 10px;}
+  .pn-rsum > div{background:var(--paper); border-radius:10px; padding:9px 11px; display:flex; flex-direction:column; justify-content:space-between; gap:2px;}
+  .pn-rsum small{display:block; font-size:11.5px; font-weight:600; color:var(--ink-soft); white-space:nowrap;}
   .pn-rsum b{font-size:15px; font-variant-numeric:tabular-nums;}
   .pn-rsum em{display:block; font-style:normal; font-size:11.5px; color:var(--danger);}
   .pn-rsum .bad{background:var(--danger-bg);} .pn-rsum .bad b{color:var(--danger);}
@@ -4564,7 +4565,7 @@
     var c0 = '<div class="pn-card pn-receb"><h3>Contas a receber</h3>';
     if(!rcv.length) c0 += '<div class="pn-empty">Nada a receber. Ao marcar uma proposta como vendida, as parcelas aparecem aqui.</div>';
     else {
-      c0 += '<div class="pn-rsum"><div><small>A receber</small><b>'+fmtBRL(rcvTot)+'</b></div><div class="'+(rcvLateN ? 'bad' : '')+'"><small>Em atraso</small><b>'+fmtBRL(rcvLate)+'</b>'+(rcvLateN ? '<em>'+rcvLateN+(rcvLateN > 1 ? ' parcelas' : ' parcela')+'</em>' : '')+'</div><div><small>Próximos 7 dias</small><b>'+fmtBRL(rcvWeek)+'</b></div></div>';
+      c0 += '<div class="pn-rsum"><div><small>A receber</small><b>'+fmtBRL(rcvTot)+'</b></div><div class="'+(rcvLateN ? 'bad' : '')+'"><small>Em atraso</small><b>'+fmtBRL(rcvLate)+'</b>'+(rcvLateN ? '<em>'+rcvLateN+(rcvLateN > 1 ? ' parcelas' : ' parcela')+'</em>' : '')+'</div><div><small>Em 7 dias</small><b>'+fmtBRL(rcvWeek)+'</b></div></div>';
       rcv.slice(0, 6).forEach(function(r){
         var chipTxt = !r.due ? "sem previsão" : (r.due < today ? "atrasada "+diffDays(r.due, today)+(diffDays(r.due, today) > 1 ? " dias" : " dia") : (r.due === today ? "vence hoje" : "vence "+dateBR(r.due)));
         c0 += '<div class="pn-li"><div class="t"><b>'+escapeHtml(r.h.draft.client.name || "Sem cliente")+'</b><div>'+escapeHtml(r.h.number)+' · '+escapeHtml(r.p.label)+' · '+fmtBRL(r.rem)+'</div></div>' +
