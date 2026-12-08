@@ -890,6 +890,17 @@
   .pn-li .t div{font-size:12.5px; color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .pn-empty{color:var(--ink-soft); padding:6px 0;}
   .pn-sub-h{font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-faint); margin:10px 0 0;}
+  /* relatórios */
+  .rp-kpi, .pn-kpi.rp-kpi{cursor:default; display:block;} .rp-kpi:hover{border-color:var(--line);} .rp-kpi span{display:block; margin-top:2px; line-height:1.35;}
+  .rp-wrap{overflow-x:auto;}
+  .rp-table{width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums;}
+  .rp-table th{text-align:right; font-weight:600; font-size:11.5px; color:var(--ink-soft); padding:8px 10px; border-bottom:1px solid var(--line-strong); white-space:nowrap;}
+  .rp-table td{text-align:right; padding:7px 10px; border-top:1px solid var(--line); white-space:nowrap;}
+  .rp-table th:first-child, .rp-table td:first-child{text-align:left; white-space:normal;}
+  .rp-table tr.tot td{font-weight:700; border-top:2px solid var(--line-strong);}
+  .rp-table .dim{color:var(--ink-faint);} .rp-table .bad{color:var(--danger);} .rp-table .good{color:var(--good);}
+  .rp-note{font-size:12px; color:var(--ink-soft); margin-top:8px; line-height:1.5;}
+  .rp-block{margin-top:14px;}
   /* andamento dos recebimentos e detalhe do cliente */
   .barra{height:6px; border-radius:3px; background:var(--paper); border:1px solid var(--line); overflow:hidden; margin-top:5px; max-width:220px;}
   .barra span{display:block; height:100%; background:var(--good);}
@@ -1325,6 +1336,7 @@
       <button type="button" class="side-tab side-two-b" id="tab-btn-proposta" data-tab="proposta" role="tab" aria-selected="true"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg><span class="side-lbl side-two"><span class="side-main">Proposta</span><small class="side-sub" id="side-prop-sub"></small></span></button>
       <button type="button" class="side-tab" id="tab-btn-historico" data-tab="historico" role="tab" aria-selected="false"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span class="side-lbl">Histórico</span><span class="tab-badge" id="hist-badge" hidden></span></button>
       <button type="button" class="side-tab" id="tab-btn-clientes" data-tab="clientes" role="tab" aria-selected="false"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18.5 14.4A5 5 0 0 1 21.5 19v1"/></svg><span class="side-lbl">Clientes</span><span class="tab-count" id="cli-count"></span></button>
+      <button type="button" class="side-tab" id="tab-btn-relatorios" data-tab="relatorios" role="tab" aria-selected="false"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg><span class="side-lbl">Relatórios</span></button>
       <div class="side-group">Cadastros</div>
       <button type="button" class="side-tab" id="tab-btn-catalogo" data-tab="catalogo" role="tab" aria-selected="false"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span class="side-lbl">Catálogo de cabos</span></button>
       <button type="button" class="side-tab" id="tab-btn-modelos" data-tab="modelos" role="tab" aria-selected="false"><svg class="side-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 17.5 9 5 9-5"/></svg><span class="side-lbl">Modelos de serviço</span></button>
@@ -1381,6 +1393,13 @@
       <div class="field-group pn" data-panel="painel">
         <div class="pn-head"><div><h2 id="pn-hello">Olá</h2><div class="pn-sub" id="pn-date"></div></div><div class="pn-sp"></div><button type="button" class="btn btn-primary btn-pill" id="pn-new">+ Nova proposta</button></div>
         <div id="pn-root"></div>
+      </div>
+
+      <div class="field-group pn" data-panel="relatorios">
+        <div class="pn-head"><div><h2>Relatórios</h2><div class="pn-sub" id="rp-sub"></div></div><div class="pn-sp"></div>
+          <select id="rp-year" aria-label="Ano do relatório" style="padding:8px 10px; border:1px solid var(--line-strong); border-radius:8px; background:var(--paper); color:var(--ink);"></select>
+          <button type="button" class="btn btn-sm" id="rp-csv">Exportar CSV</button></div>
+        <div id="rp-root"></div>
       </div>
 
       <details class="field-group fold" data-panel="proposta" data-fold="meta" open>
@@ -1730,6 +1749,15 @@
         </div>
         <div class="field" style="max-width:200px;"><label for="f-company-pix-city">Cidade (para o Pix)</label><input id="f-company-pix-city" placeholder="Ex.: CAMETA" maxlength="15"></div>
         <div style="font-size:11.5px; color:var(--ink-faint); line-height:1.4;">Preenchendo a chave, todo PDF de proposta passa a incluir um QR Code Pix com o valor já preenchido. Deixe em branco para não incluir.</div>
+      </div>
+
+      <div class="field-group" data-panel="empresa">
+        <legend>Meta mensal de vendas</legend>
+        <div class="field-row">
+          <div class="field"><label for="f-company-goal-projeto">Projetos (R$ por mês)</label><input type="number" min="0" step="0.01" id="f-company-goal-projeto" placeholder="Ex.: 20000"></div>
+          <div class="field"><label for="f-company-goal-cabos">Cabos (R$ por mês)</label><input type="number" min="0" step="0.01" id="f-company-goal-cabos" placeholder="Ex.: 50000"></div>
+        </div>
+        <div class="hint">Soma do valor das propostas marcadas como vendidas no mês. Aparece no Painel (percentual atingido) e na aba Relatórios. Em branco: sem meta.</div>
       </div>
 
       <div class="field-group" data-panel="empresa">
@@ -3724,6 +3752,8 @@
     // perfil profissional e dados extras de Pix da empresa
     ["f-extra-cost", function(s){return draft().extraCost||"";}, function(s,v){draft().extraCost=nonNeg(v);}],
     ["f-company-target-margin", function(s){return s.company.targetMargin||"";}, function(s,v){s.company.targetMargin=Math.min(95, nonNeg(v));}],
+    ["f-company-goal-projeto", function(s){return (s.company.goals && s.company.goals.projeto) || "";}, function(s,v){ setGoal("projeto", v); }],
+    ["f-company-goal-cabos", function(s){return (s.company.goals && s.company.goals.cabos) || "";}, function(s,v){ setGoal("cabos", v); }],
     ["f-company-follow-projeto", function(s){return (s.company.followDays && s.company.followDays.projeto) || "";}, function(s,v){ setFollowDays("projeto", v); }],
     ["f-company-follow-cabos", function(s){return (s.company.followDays && s.company.followDays.cabos) || "";}, function(s,v){ setFollowDays("cabos", v); }],
     ["f-company-pix-type", function(s){return s.company.pixType;}, function(s,v){s.company.pixType=v;}],
@@ -4500,7 +4530,7 @@
       kpi("open", "", abertas.length, (abertas.length === 1 ? "proposta em aberto" : "propostas em aberto") + (abertas.length ? " · " + fmtBRL(sumTotals(abertas)) : "")) +
       kpi("follow", pend.length ? "bad" : "", pend.length, pend.length === 1 ? "retorno ao cliente pendente" : "retornos ao cliente pendentes") +
       kpi("soon", soon.length ? "warn" : "", soon.length, soon.length === 1 ? "proposta vence em até 3 dias" : "propostas vencem em até 3 dias") +
-      kpi("sold", "", fmtBRL(sumTotals(mes)), "vendido neste mês" + (mes.length ? " · " + mes.length + (mes.length === 1 ? " proposta" : " propostas") : "")) +
+      kpi("sold", "", fmtBRL(sumTotals(mes)), "vendido neste mês" + (mes.length ? " · " + mes.length + (mes.length === 1 ? " proposta" : " propostas") : "") + (goalFor(state.mode) > 0 ? " · " + Math.round(sumTotals(mes) / goalFor(state.mode) * 100) + "% da meta de " + fmtBRL(goalFor(state.mode)) : "")) +
       '</div>';
     // coluna 1: retornos e vencimentos
     var c1 = '<div class="pn-card"><h3>Retornos para fazer</h3>';
@@ -4564,6 +4594,144 @@
       }
     }
     root.innerHTML = html + '<div class="pn-two">' + c0 + c1 + c2 + c3 + '</div>';
+  }
+  // ---------- relatórios ----------
+  var rpYear = null, MESES_ABR = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+  function goalFor(mode){ var g = state.company && state.company.goals, n = g && Number(g[mode]); return n > 0 ? n : 0; }
+  function setGoal(mode, v){
+    var n = nonNeg(v);
+    var g = state.company.goals = isObj(state.company.goals) ? state.company.goals : {};
+    if(n > 0) g[mode] = r2(n); else delete g[mode];
+  }
+  function propDate(hh){ return String((hh.draft && hh.draft.date) || hh.savedAt || "").slice(0, 10); }
+  function soldDateOf(hh){ return String(hh.soldAt || hh.savedAt || "").slice(0, 10); }
+  function lostDateOf(hh){ return String(hh.canceledAt || hh.savedAt || "").slice(0, 10); }
+  function reportYears(mode){
+    var ys = {}; ys[new Date().getFullYear()] = 1;
+    state.proposalHistory.forEach(function(hh){
+      if(hh.mode !== mode) return;
+      [propDate(hh), hh.status === "vendida" ? soldDateOf(hh) : ""].forEach(function(d){ if(/^\d{4}/.test(d)) ys[d.slice(0, 4)] = 1; });
+    });
+    return Object.keys(ys).map(Number).sort(function(a, b){ return b - a; });
+  }
+  // Números do ano para um tipo de proposta. Inclui arquivadas (arquivar só esconde da lista; a venda continua valendo).
+  // Emitidas: pela data da proposta. Vendidas: pela data da venda. Conversão: das emitidas do mês, quantas hoje estão vendidas.
+  function reportData(mode, year){
+    var ys = String(year), months = [], goal = goalFor(mode);
+    for(var i = 0; i < 12; i++) months.push({ m:i, emitidas:0, valorEmitido:0, vendidas:0, valorVendido:0, daSafra:0, meta:goal, perdidas:0 });
+    var clients = {}, items = {}, lost = {}, open = { n:0, valor:0 };
+    state.proposalHistory.forEach(function(hh){
+      if(hh.mode !== mode || !hh.draft) return;
+      var tot = calcTotals(hh.draft).total, pd = propDate(hh);
+      if(pd.slice(0, 4) === ys){
+        var mm = months[Number(pd.slice(5, 7)) - 1];
+        if(mm){ mm.emitidas++; mm.valorEmitido = r2(mm.valorEmitido + tot); if(hh.status === "vendida") mm.daSafra++; }
+      }
+      if(hh.status === "emitida" && !hh.archived){ open.n++; open.valor = r2(open.valor + tot); }
+      if(hh.status === "vendida"){
+        var sd = soldDateOf(hh);
+        if(sd.slice(0, 4) === ys){
+          var ms = months[Number(sd.slice(5, 7)) - 1];
+          if(ms){ ms.vendidas++; ms.valorVendido = r2(ms.valorVendido + tot); }
+          var cn = String((hh.draft.client && hh.draft.client.name) || "").trim() || "(sem nome)", ck = normText(cn);
+          var c = clients[ck] || (clients[ck] = { nome:cn, n:0, valor:0 }); c.n++; c.valor = r2(c.valor + tot);
+          var addItem = function(label, unit, qty, val, noVal){
+            var k = normText(label), e = items[k] || (items[k] = { nome:label, unit:unit || "", qty:0, n:0, valor:0, semValor:false });
+            e.qty += qty; e.n++; e.valor = r2(e.valor + val); if(noVal) e.semValor = true;
+          };
+          (hh.draft.items || []).forEach(function(it){ addItem(itemLabel(it), it.unit, Number(it.qty) || 0, lineTotal(it), false); });
+          if(mode === "projeto" && Array.isArray(hh.draft.scope)){
+            hh.draft.scope.forEach(function(e){
+              var byItem = hh.draft.priceMode === "item";
+              addItem(e.title || "(serviço sem título)", "", 1, byItem ? r2((Number(e.qty) || 0) * (Number(e.price) || 0)) : 0, !byItem);
+            });
+          }
+        }
+      }
+      if(hh.status === "cancelada" && lostDateOf(hh).slice(0, 4) === ys){
+        var ml = months[Number(lostDateOf(hh).slice(5, 7)) - 1]; if(ml) ml.perdidas++;
+        var lk = hh.lostReason || "";
+        var lr = lost[lk] || (lost[lk] = { motivo:lk ? labelOf(LOST_REASONS, lk) : "Sem motivo informado", n:0, valor:0 }); lr.n++; lr.valor = r2(lr.valor + tot);
+      }
+    });
+    var sum = months.reduce(function(a, x){ a.emitidas += x.emitidas; a.valorEmitido = r2(a.valorEmitido + x.valorEmitido); a.vendidas += x.vendidas; a.valorVendido = r2(a.valorVendido + x.valorVendido); a.daSafra += x.daSafra; a.perdidas += x.perdidas; return a; },
+      { emitidas:0, valorEmitido:0, vendidas:0, valorVendido:0, daSafra:0, perdidas:0 });
+    var byVal = function(a, b){ return b.valor - a.valor || b.n - a.n; };
+    return { year:Number(year), months:months, total:sum, goal:goal,
+      ticket: sum.vendidas ? r2(sum.valorVendido / sum.vendidas) : 0,
+      conversao: sum.emitidas ? sum.daSafra / sum.emitidas * 100 : null,
+      clients:Object.keys(clients).map(function(k){ return clients[k]; }).sort(byVal),
+      items:Object.keys(items).map(function(k){ return items[k]; }).sort(byVal),
+      lost:Object.keys(lost).map(function(k){ return lost[k]; }).sort(byVal), open:open };
+  }
+  function pctTxt(v){ return v == null ? "—" : fmtNum(v, 1) + "%"; }
+  function renderRelatorios(){
+    var root = document.getElementById("rp-root"), sel = document.getElementById("rp-year");
+    if(!root || !sel) return;
+    var mode = state.mode, years = reportYears(mode);
+    if(rpYear == null || years.indexOf(rpYear) < 0) rpYear = years.indexOf(new Date().getFullYear()) >= 0 ? new Date().getFullYear() : years[0];
+    sel.innerHTML = years.map(function(y){ return '<option value="'+y+'"'+(y === rpYear ? ' selected' : '')+'>'+y+'</option>'; }).join("");
+    var r = reportData(mode, rpYear), isCab = mode === "cabos", cur = new Date();
+    var sub = document.getElementById("rp-sub");
+    if(sub) sub.textContent = (isCab ? "Venda de cabos" : "Projetos e consultoria") + " · " + rpYear + " · propostas arquivadas entram nas contas";
+    var kpi = function(big, small, cls){ return '<div class="pn-kpi rp-kpi '+(cls || "")+'"><b>'+big+'</b><span>'+small+'</span></div>'; };
+    var html = '<div class="pn-kpis">' +
+      kpi(fmtBRL(r.total.valorVendido), "vendido em "+rpYear+" · "+r.total.vendidas+(r.total.vendidas === 1 ? " proposta" : " propostas")) +
+      kpi(fmtBRL(r.ticket), "ticket médio (R$ por proposta vendida)") +
+      kpi(pctTxt(r.conversao), "conversão: emitidas em "+rpYear+" que viraram venda ("+r.total.daSafra+" de "+r.total.emitidas+")") +
+      kpi(fmtBRL(r.open.valor), "em aberto agora · "+r.open.n+(r.open.n === 1 ? " proposta" : " propostas")) +
+      kpi(String(r.total.perdidas), "canceladas em "+rpYear+(r.lost.length ? " · "+fmtBRL(r.lost.reduce(function(s, x){ return s + x.valor; }, 0)) : ""), r.total.perdidas ? "warn" : "") + '</div>';
+    // mês a mês
+    var hasGoal = r.goal > 0;
+    html += '<div class="pn-card"><h3>Mês a mês</h3><div class="rp-wrap"><table class="rp-table"><thead><tr><th>Mês</th><th>Emitidas (nº)</th><th>Valor emitido (R$)</th><th>Vendidas (nº)</th><th>Valor vendido (R$)</th>' +
+      (hasGoal ? '<th>Meta (R$)</th><th>Meta atingida (%)</th>' : '') + '<th>Conversão (%)</th></tr></thead><tbody>';
+    r.months.forEach(function(m){
+      var future = rpYear === cur.getFullYear() && m.m > cur.getMonth();
+      var empty = !m.emitidas && !m.vendidas && !m.perdidas;
+      var at = hasGoal && !future ? m.valorVendido / r.goal * 100 : null;
+      html += '<tr'+(empty ? ' class="dim"' : '')+'><td>'+MESES_ABR[m.m]+'</td><td>'+m.emitidas+'</td><td>'+fmtBRL(m.valorEmitido)+'</td><td>'+m.vendidas+'</td><td>'+fmtBRL(m.valorVendido)+'</td>' +
+        (hasGoal ? '<td>'+fmtBRL(m.meta)+'</td><td class="'+(at == null ? 'dim' : (at >= 100 ? 'good' : 'bad'))+'">'+(at == null ? '—' : Math.round(at)+'%')+'</td>' : '') +
+        '<td>'+(m.emitidas ? pctTxt(m.daSafra / m.emitidas * 100) : '—')+'</td></tr>';
+    });
+    var goalYear = hasGoal ? r.goal * (rpYear === cur.getFullYear() ? cur.getMonth() + 1 : 12) : 0;
+    html += '<tr class="tot"><td>Ano</td><td>'+r.total.emitidas+'</td><td>'+fmtBRL(r.total.valorEmitido)+'</td><td>'+r.total.vendidas+'</td><td>'+fmtBRL(r.total.valorVendido)+'</td>' +
+      (hasGoal ? '<td>'+fmtBRL(goalYear)+'</td><td>'+(goalYear ? Math.round(r.total.valorVendido / goalYear * 100)+'%' : '—')+'</td>' : '') + '<td>'+pctTxt(r.conversao)+'</td></tr></tbody></table></div>' +
+      '<div class="rp-note">Emitidas: pela data da proposta. Vendidas: pela data em que foi marcada como vendida. Conversão do mês: das propostas emitidas naquele mês, quantas hoje estão vendidas.' +
+      (hasGoal ? ' Meta do ano: soma das metas mensais até o mês atual.' : ' Defina a meta mensal em Empresa e ajustes para ver o percentual atingido.') + '</div></div>';
+    // clientes e itens
+    var topC = r.clients.slice(0, 10), topI = r.items.slice(0, 10);
+    var cTable = !topC.length ? '<div class="pn-empty">Nenhuma venda em '+rpYear+'.</div>' :
+      '<div class="rp-wrap"><table class="rp-table"><thead><tr><th>Cliente</th><th>Vendas (nº)</th><th>Valor vendido (R$)</th><th>Participação (%)</th></tr></thead><tbody>' +
+      topC.map(function(c){ return '<tr><td>'+escapeHtml(c.nome)+'</td><td>'+c.n+'</td><td>'+fmtBRL(c.valor)+'</td><td>'+(r.total.valorVendido ? fmtNum(c.valor / r.total.valorVendido * 100, 1)+'%' : '—')+'</td></tr>'; }).join("") +
+      '</tbody></table></div>' + (r.clients.length > 10 ? '<div class="rp-note">…e mais '+(r.clients.length - 10)+' cliente(s) no CSV.</div>' : '');
+    var iTable = !topI.length ? '<div class="pn-empty">Nenhuma venda em '+rpYear+'.</div>' :
+      '<div class="rp-wrap"><table class="rp-table"><thead><tr><th>'+(isCab ? "Produto" : "Serviço / item")+'</th><th>'+(isCab ? "Quantidade vendida" : "Propostas (nº)")+'</th><th>Valor (R$)</th></tr></thead><tbody>' +
+      topI.map(function(e){ return '<tr><td>'+escapeHtml(e.nome)+'</td><td>'+(isCab ? fmtNum(e.qty, 2)+' '+escapeHtml(e.unit || "un") : e.n)+'</td><td>'+(e.semValor && !e.valor ? '<span class="dim" title="Propostas com preço global: o valor não é dividido por serviço">sem valor por serviço</span>' : fmtBRL(e.valor))+'</td></tr>'; }).join("") +
+      '</tbody></table></div><div class="rp-note">Valores por '+(isCab ? "produto" : "serviço")+' antes do desconto e dos impostos da proposta.</div>';
+    html += '<div class="pn-two rp-block"><div class="pn-card"><h3>Por cliente</h3>'+cTable+'</div><div class="pn-card"><h3>'+(isCab ? "Por produto" : "Por serviço")+'</h3>'+iTable+'</div></div>';
+    if(r.lost.length){
+      html += '<div class="pn-card rp-block"><h3>Propostas canceladas por motivo</h3><div class="rp-wrap"><table class="rp-table"><thead><tr><th>Motivo</th><th>Propostas (nº)</th><th>Valor (R$)</th></tr></thead><tbody>' +
+        r.lost.map(function(l){ return '<tr><td>'+escapeHtml(l.motivo)+'</td><td>'+l.n+'</td><td>'+fmtBRL(l.valor)+'</td></tr>'; }).join("") + '</tbody></table></div></div>';
+    }
+    root.innerHTML = html;
+  }
+  function exportReportCsv(){
+    var mode = state.mode, year = rpYear || new Date().getFullYear(), r = reportData(mode, year), isCab = mode === "cabos", rows = [];
+    var num = function(v){ return Number(v).toFixed(2).replace(".", ","); };
+    rows.push(["Relatório de " + (isCab ? "cabos" : "projetos") + " — " + year]);
+    rows.push([]);
+    rows.push(["Mês", "Emitidas (nº)", "Valor emitido (R$)", "Vendidas (nº)", "Valor vendido (R$)", "Meta (R$)", "Canceladas (nº)", "Conversão (%)"]);
+    r.months.forEach(function(m){ rows.push([MESES_ABR[m.m], m.emitidas, num(m.valorEmitido), m.vendidas, num(m.valorVendido), r.goal ? num(m.meta) : "", m.perdidas, m.emitidas ? (m.daSafra / m.emitidas * 100).toFixed(1).replace(".", ",") : ""]); });
+    rows.push(["Ano", r.total.emitidas, num(r.total.valorEmitido), r.total.vendidas, num(r.total.valorVendido), "", r.total.perdidas, r.conversao == null ? "" : r.conversao.toFixed(1).replace(".", ",")]);
+    rows.push([]); rows.push(["Por cliente"]); rows.push(["Cliente", "Vendas (nº)", "Valor vendido (R$)", "Participação (%)"]);
+    r.clients.forEach(function(c){ rows.push([c.nome, c.n, num(c.valor), r.total.valorVendido ? (c.valor / r.total.valorVendido * 100).toFixed(1).replace(".", ",") : ""]); });
+    rows.push([]); rows.push([isCab ? "Por produto" : "Por serviço"]); rows.push([isCab ? "Produto" : "Serviço / item", "Quantidade vendida", "Unidade", "Propostas (nº)", "Valor (R$)"]);
+    r.items.forEach(function(e){ rows.push([e.nome, isCab ? num(e.qty) : "", e.unit || "", e.n, e.semValor && !e.valor ? "" : num(e.valor)]); });
+    rows.push([]); rows.push(["Canceladas por motivo"]); rows.push(["Motivo", "Propostas (nº)", "Valor (R$)"]);
+    r.lost.forEach(function(l){ rows.push([l.motivo, l.n, num(l.valor)]); });
+    var csv = rows.map(function(row){ return row.map(csvCell).join(";"); }).join("\r\n");
+    downloadBlob(new Blob(["\ufeff" + csv], { type:"text/csv;charset=utf-8" }), "relatorio-" + (isCab ? "cabos" : "projetos") + "-" + year + ".csv");
+    toast("Relatório exportado");
   }
   function goHistory(chip, follow){
     historyChip = chip || "all";
@@ -4648,6 +4816,8 @@
     document.addEventListener("click", function(e){ if(!e.target.closest(".gsearch")) box.hidden = true; });
     document.getElementById("recent-list").addEventListener("click", function(e){ var b = e.target.closest(".rec"); if(b) openHistoryEntry(b.getAttribute("data-hid")); });
     document.getElementById("pn-new").addEventListener("click", function(){ newProposal(function(){ setActiveTab("proposta"); }); });
+    document.getElementById("rp-year").addEventListener("change", function(e){ rpYear = Number(e.target.value) || null; renderRelatorios(); });
+    document.getElementById("rp-csv").addEventListener("click", exportReportCsv);
     document.getElementById("foot-pdf").addEventListener("click", function(){ document.getElementById("btn-download").click(); });
     var pm = document.getElementById("pdf-menu"), pmb = document.getElementById("btn-pdf-menu");
     var closePdfMenu = function(){ pm.hidden = true; pmb.setAttribute("aria-expanded", "false"); };
@@ -4703,8 +4873,9 @@
     applyTabVisibility();
     if(tab === "modelos") updateLibHeadVar();
     if(typeof growTextareas === "function"){ growTextareas(); setTimeout(growTextareas, 280); } // de novo após a animação de largura do painel
-    var isManageTab = tab==="painel" || tab==="catalogo" || tab==="historico" || tab==="modelos" || tab==="clientes" || tab==="lixeira";
+    var isManageTab = tab==="painel" || tab==="catalogo" || tab==="historico" || tab==="modelos" || tab==="clientes" || tab==="lixeira" || tab==="relatorios";
     if(tab === "painel") renderPainel();
+    if(tab === "relatorios") renderRelatorios();
     var panel = document.querySelector(".form-panel");
     if(panel){
       panel.scrollTop = 0;
@@ -5188,6 +5359,7 @@
     document.getElementById("tab-btn-catalogo").style.display = isProj ? "none" : "";
     document.documentElement.setAttribute("data-tipo", state.mode);
     if(activeTab === "painel") renderPainel();
+    if(activeTab === "relatorios") renderRelatorios();
     if(isProj && activeTab === "catalogo") setActiveTab("proposta");
     updateStepper();
     document.getElementById("wrap-cond-obs").style.display = isProj ? "none" : "";
