@@ -358,7 +358,7 @@
   .item-card-top .field select{width:100%;}
   .item-grid{display:grid; grid-template-columns:1fr 1fr 1.2fr 1.2fr; gap:8px;}
   .item-grid .field label{font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  .catalog-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:10px;}
+  .catalog-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:10px;}
   .catalog-card{cursor:grab;}
   .cat-costs{border:1px solid var(--line); border-radius:12px; background:var(--paper-raised);}
   .cat-costs > summary{cursor:pointer; padding:9px 12px; font-size:12.5px; font-weight:600; color:var(--ink-soft);}
@@ -1495,6 +1495,7 @@
             <select id="f-catalog-pick"></select>
           </div>
           <button type="button" class="btn btn-sm" id="btn-add-from-catalog" style="width:100%; margin-top:6px;">Adicionar</button>
+          <button type="button" class="btn-ghost btn-sm" id="btn-add-freight" style="margin-top:6px; padding:0;" title="Linha sem estoque, para cobrar o frete ou a entrega">+ Frete / entrega (sem estoque)</button>
         </div>
         <div class="items-list" id="items-list"></div>
       </div>
@@ -1635,7 +1636,7 @@
       </div>
 
       <div class="field-group" id="fg-catalog" data-panel="catalogo">
-        <legend>Catálogo de cabos <span style="display:flex; gap:8px;"><button type="button" class="add-row-btn" id="btn-add-catalog">+ produto</button></span></legend>
+        <legend>Catálogo de cabos <span style="display:flex; gap:8px; flex-wrap:wrap;"><button type="button" class="add-row-btn" id="btn-cat-adjust" title="Aplica um percentual aos preços ou custos">Reajustar preços</button><button type="button" class="add-row-btn" id="btn-cat-export" title="Baixa a planilha do catálogo (abre no Excel)">Exportar CSV</button><button type="button" class="add-row-btn" id="btn-cat-import" title="Atualiza ou acrescenta produtos a partir de uma planilha CSV">Importar CSV</button><button type="button" class="add-row-btn" id="btn-add-catalog">+ produto</button></span><input type="file" id="cat-import-file" accept=".csv,.txt,text/csv" hidden></legend>
         <div id="catalog-list" class="catalog-grid"></div>
         <details class="cat-costs" id="catalog-costs">
           <summary>Custo de compra e margem (uso interno — não sai na proposta)</summary>
@@ -1960,6 +1961,7 @@
       proposalHistory: [],
       clients: [],
       trash: [],
+      priceLog: [],
       drafts:{ projeto: normalizeProjetoDraft(demoProjetoDraft(1)), cabos: demoCabosDraft(1) }
     };
   }
@@ -2593,6 +2595,7 @@
     migrateClientKinds(d.clients, d.proposalHistory);
     backfillClients(d.clients, d.proposalHistory);
     d.trash = Array.isArray(parsed.trash) ? parsed.trash.filter(isObj).map(normTrashRec) : [];
+    d.priceLog = Array.isArray(parsed.priceLog) ? parsed.priceLog.filter(isObj) : [];
     if(isObj(parsed.drafts) && isObj(parsed.drafts.projeto)) d.drafts.projeto = normalizeProjetoDraft(parsed.drafts.projeto);
     if(isObj(parsed.drafts) && isObj(parsed.drafts.cabos)) d.drafts.cabos = ensureDraftShape(parsed.drafts.cabos);
     // O ICMS 18% era o padrão das propostas de cabos e deixou de ser. Só o rascunho aberto, ainda não emitido, perde esse imposto
@@ -3435,6 +3438,11 @@
 
   // Soma dos serviços de projeto: no modo "item" cada serviço tem qtd × preço; no modo "global" vale
   // o valor único (scopePrice). Propostas antigas não têm priceMode e continuam no valor global.
+  // Total de uma linha de item: quantidade x valor, menos o desconto do próprio item (%), arredondado a centavos
+  function lineTotal(it){
+    var q = Number(it.qty) || 0, p = Number(it.price) || 0, d = Math.min(100, Math.max(0, Number(it.disc) || 0));
+    return r2(q * p * (1 - d / 100));
+  }
   function scopeTotal(dr){
     if(dr.priceMode === "item" && Array.isArray(dr.scope)){
       return r2(dr.scope.reduce(function(s, e){ return s + r2((Number(e.qty)||0)*(Number(e.price)||0)); }, 0));
@@ -3443,7 +3451,7 @@
   }
   function calcTotals(dr){
     // scopePrice = valor global dos projetos (proposta de projeto); propostas antigas não têm.
-    var subtotal = r2(scopeTotal(dr) + dr.items.reduce(function(s,it){ return s + r2((Number(it.qty)||0)*(Number(it.price)||0)); }, 0));
+    var subtotal = r2(scopeTotal(dr) + dr.items.reduce(function(s,it){ return s + lineTotal(it); }, 0));
     var discountAmount = r2(dr.discount.type==="percent"
       ? subtotal * (Number(dr.discount.value)||0)/100
       : (Number(dr.discount.value)||0));
@@ -4349,6 +4357,7 @@
       if(back) back.hidden = idx === 0;
       if(next){ next.hidden = idx >= 2; next.textContent = idx < 2 ? "Próxima: "+labels[idx + 1]+" →" : ""; }
       if(pdf) pdf.hidden = idx < 2;
+      var chk = document.getElementById("foot-check"); if(chk) chk.hidden = idx < 2;
     }
   }
   // ---------- blocos recolhíveis da etapa 1 (estado só de interface, guardado neste navegador) ----------
@@ -4493,10 +4502,14 @@
     c2 += '</div>';
     var c3 = "";
     if(isCab){
-      var neg = state.cableCatalog.filter(function(c){ return (Number(c.stock) || 0) < 0; });
+      var neg = state.cableCatalog.filter(function(c){ var s = Number(c.stock) || 0, m = Number(c.minStock) || 0; return s < 0 || (m > 0 && s <= m); });
       if(neg.length){
-        c3 = '<div class="pn-card"><h3>Estoque negativo</h3><div class="hint">Vendas baixaram mais do que havia no cadastro. Confira no Catálogo de cabos.</div>';
-        neg.slice(0, 6).forEach(function(c){ c3 += '<div class="pn-li"><div class="t"><b>'+escapeHtml(itemLabel(c))+'</b><div>'+fmtNum(Number(c.stock) || 0, 0)+' '+escapeHtml(c.unit || "m")+' em estoque</div></div><span class="chip chip-cancelada">negativo</span></div>'; });
+        c3 = '<div class="pn-card"><h3>Reposição de estoque</h3><div class="hint">Produtos com estoque negativo (vendas baixaram mais do que havia no cadastro) ou no estoque mínimo. Confira no Catálogo de cabos.</div>';
+        neg.slice(0, 6).forEach(function(c){
+          var s = Number(c.stock) || 0, m = Number(c.minStock) || 0;
+          c3 += '<div class="pn-li"><div class="t"><b>'+escapeHtml(itemLabel(c))+'</b><div>'+fmtNum(s, 0)+' '+escapeHtml(c.unit || "m")+' em estoque'+(m > 0 ? ' · mínimo '+fmtNum(m, 0) : '')+'</div></div><span class="chip chip-cancelada">'+(s < 0 ? 'negativo' : 'no mínimo')+'</span></div>';
+        });
+        if(neg.length > 6) c3 += '<div class="pn-empty">…e mais '+(neg.length - 6)+' produto(s).</div>';
         c3 += '</div>';
       }
     }
@@ -6174,20 +6187,38 @@
   // Compara a quantidade pedida (somando todas as linhas que usam o mesmo produto do catálogo)
   // contra o estoque disponível — só um aviso, não bloqueia (o estoque só é debitado de fato quando
   // a proposta é marcada "Vendida").
+  // Quantidade deste produto já prometida em propostas abertas (emitidas, não vencidas, não arquivadas), exceto a número "exceptNumber"
+  function reservedStock(catalogId, exceptNumber){
+    var tot = 0, who = [];
+    (state.proposalHistory || []).forEach(function(hh){
+      if(hh.mode !== "cabos" || hh.status !== "emitida" || hh.archived || hh.number === exceptNumber || isProposalExpired(hh.draft)) return;
+      (hh.draft.items || []).forEach(function(it){
+        if(it.nostock) return;
+        var r = findCatalogEntryForItem(it);
+        if(r.entry && r.entry.id === catalogId){ tot += Number(it.qty) || 0; if(who.indexOf(hh.number) < 0) who.push(hh.number); }
+      });
+    });
+    return { qty:tot, who:who };
+  }
   function stockWarningHtml(it){
-    if(state.mode !== "cabos" || !it.catalogId) return "";
+    if(state.mode !== "cabos" || !it.catalogId || it.nostock) return "";
     var c = state.cableCatalog.find(function(x){ return x.id === it.catalogId; });
     if(!c) return "";
     var totalReq = draft().items.filter(function(x){ return x.catalogId === it.catalogId; })
       .reduce(function(s,x){ return s + (Number(x.qty)||0); }, 0);
     var available = Number(c.stock)||0;
-    if(totalReq <= available) return "";
     var dec = it.unit==="m" ? 0 : 2;
+    if(totalReq <= available){
+      var rs = reservedStock(it.catalogId, draft().number);
+      if(rs.qty > 0 && totalReq > available - rs.qty)
+        return '<div style="font-size:11.5px; color:var(--accent); margin-top:2px;">Atenção: '+fmtNum(rs.qty,dec)+' '+it.unit+' já estão prometidos em propostas abertas ('+rs.who.map(escapeHtml).join(", ")+'); livre para esta: '+fmtNum(Math.max(0, available - rs.qty),dec)+' '+it.unit+'</div>';
+      return "";
+    }
     return '<div style="font-size:11.5px; color:var(--danger); margin-top:2px;">Estoque disponível: '+fmtNum(available,dec)+' '+it.unit+' — quantidade pedida excede em '+fmtNum(totalReq-available,dec)+' '+it.unit+'</div>';
   }
   function itemUnitCostOwn(it){ return (it.cost != null && it.cost !== "") ? it.cost : null; }
   function itemMarginText(it){
-    var u = itemUnitCost(it), p = Number(it.price) || 0;
+    var u = itemUnitCost(it), p = (Number(it.price) || 0) * (1 - Math.min(100, Math.max(0, Number(it.disc) || 0)) / 100);
     if(u == null || p <= 0) return "—";
     return fmtNum((p - u) / p * 100, 1) + "%";
   }
@@ -6217,16 +6248,32 @@
             '<div class="field"><label>Unid.</label><select data-field="unit" data-index="'+i+'">'+optHtml+'</select></div>' +
             '<div class="field"><label>Qtd</label><input type="number" min="0" step="0.01" data-field="qty" data-index="'+i+'" value="'+escapeHtml(it.qty)+'"></div>' +
             '<div class="field"><label>Valor (R$)</label><input type="number" min="0" step="0.01" data-field="price" data-index="'+i+'" value="'+escapeHtml(it.price)+'"></div>' +
-            '<div class="field"><label>Total</label><input value="'+fmtBRL((Number(it.qty)||0)*(Number(it.price)||0))+'" readonly style="color:var(--ink-soft);"></div>' +
+            '<div class="field"><label>Total</label><input value="'+fmtBRL(lineTotal(it))+'" readonly style="color:var(--ink-soft);"></div>' +
           '</div>' +
           '<div class="item-grid item-cost-row">' +
             '<div class="field"><label title="Custo unitário interno — não sai na proposta">Custo unit. (R$)</label><input type="number" min="0" step="0.01" data-field="cost" data-index="'+i+'" value="'+(itemUnitCostOwn(it) == null ? "" : itemUnitCostOwn(it))+'" placeholder="'+(itemUnitCost(it) != null ? itemUnitCost(it) : "interno")+'"></div>' +
+            (mode === "cabos" ? '<div class="field"><label title="Desconto só deste item; aparece na proposta">Desc. (%)</label><input type="number" min="0" max="100" step="0.01" data-field="disc" data-index="'+i+'" value="'+(Number(it.disc) > 0 ? escapeHtml(it.disc) : "")+'" placeholder="0"></div>' : '') +
             '<div class="field"><label title="Margem sobre o preço, antes de impostos e desconto">Margem do item</label><input readonly data-itemmargin="'+i+'" value="'+itemMarginText(it)+'" style="color:var(--ink-soft);"></div>' +
           '</div>' +
           '<div class="item-stock-slot" data-index="'+i+'">'+stockWarningHtml(it)+'</div>' +
+          rollHintHtml(it, i) +
         '</div>'
       );
     }).join("");
+  }
+  // Preço por metro do rolo fechado, sugerido quando a quantidade chega à metragem do rolo (o usuário decide aplicar)
+  function rollUnitPrice(it){
+    if(state.mode !== "cabos" || !it.catalogId || it.nostock || it.unit !== "m") return null;
+    var c = state.cableCatalog.find(function(x){ return x.id === it.catalogId; });
+    if(!c || !(Number(c.rollLen) > 0) || !(Number(c.rollPrice) > 0)) return null;
+    if((Number(it.qty) || 0) < Number(c.rollLen)) return null;
+    var up = r2(Number(c.rollPrice) / Number(c.rollLen));
+    return Math.abs((Number(it.price) || 0) - up) < 0.005 ? null : { price:up, len:Number(c.rollLen), roll:Number(c.rollPrice) };
+  }
+  function rollHintHtml(it, i){
+    var r = rollUnitPrice(it);
+    if(!r) return '<div class="roll-slot" data-index="'+i+'"></div>';
+    return '<div class="roll-slot" data-index="'+i+'"><div class="hint" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">Rolo fechado de '+fmtNum(r.len, 0)+' m a '+fmtBRL(r.roll)+': <b>'+fmtBRL(r.price)+'/m</b> <button type="button" class="btn btn-soft btn-sm item-roll" data-index="'+i+'">Aplicar preço de rolo</button></div></div>';
   }
   function attachItemsDelegation(){
     var container = document.getElementById("items-list");
@@ -6240,14 +6287,16 @@
         it.cost = e.target.value === "" ? null : nonNeg(e.target.value);
         var mrow = e.target.closest(".item-card"), mi = mrow && mrow.querySelector("[data-itemmargin]");
         if(mi) mi.value = itemMarginText(it);
-      } else if(field==="qty" || field==="price"){
-        it[field] = nonNeg(e.target.value);
+      } else if(field==="qty" || field==="price" || field==="disc"){
+        it[field] = field === "disc" ? Math.min(100, nonNeg(e.target.value)) : nonNeg(e.target.value);
         var row = e.target.closest(".item-card");
         var mi2 = row.querySelector("[data-itemmargin]");
         if(mi2) mi2.value = itemMarginText(it);
         var totalInput = row.querySelector('.item-grid .field:last-child input');
-        totalInput.value = fmtBRL((Number(it.qty)||0)*(Number(it.price)||0));
+        totalInput.value = fmtBRL(lineTotal(it));
         if(field==="qty" && it.catalogId){
+          var rslot = container.querySelector('.roll-slot[data-index="'+idx+'"]');
+          if(rslot) rslot.outerHTML = rollHintHtml(it, idx);
           container.querySelectorAll(".item-stock-slot").forEach(function(slot){
             var it2 = draft().items[parseInt(slot.getAttribute("data-index"),10)];
             if(it2 && it2.catalogId === it.catalogId) slot.innerHTML = stockWarningHtml(it2);
@@ -6258,6 +6307,14 @@
       }
       scheduleSave();
       renderPreview();
+    });
+    container.addEventListener("click", function(e){
+      var rb = e.target.closest(".item-roll");
+      if(!rb) return;
+      var it = draft().items[parseInt(rb.getAttribute("data-index"), 10)], r = it && rollUnitPrice(it);
+      if(!r) return;
+      it.price = r.price; renderItemsList(); scheduleSave(); renderPreview();
+      toast("Preço de rolo aplicado: " + fmtBRL(r.price) + "/m");
     });
     container.addEventListener("change", function(e){
       var field = e.target.getAttribute("data-field");
@@ -6356,6 +6413,13 @@
     if(c.cost == null || c.cost === "" || p <= 0) return "—";
     return fmtNum((p - Number(c.cost)) / p * 100, 1) + "%";
   }
+  function catHintHtml(c){
+    var rs = reservedStock(c.id, ""), st = Number(c.stock) || 0, mn = Number(c.minStock) || 0, o = [], u = escapeHtml(c.unit || "un");
+    if(st < 0) o.push('<span style="color:var(--danger); font-weight:600;">estoque negativo</span>');
+    else if(mn > 0 && st <= mn) o.push('<span style="color:var(--danger); font-weight:600;">abaixo do mínimo ('+fmtNum(mn, 2)+' '+u+')</span>');
+    if(rs.qty > 0) o.push('reservado em propostas abertas: '+fmtNum(rs.qty, 2)+' '+u+' ('+rs.who.map(escapeHtml).join(", ")+') · livre: '+fmtNum(Math.max(0, st - rs.qty), 2)+' '+u);
+    return o.join(' · ');
+  }
   function renderCatalogList(){
     var container = document.getElementById("catalog-list");
     container.innerHTML = catalogSortedIndices().map(function(o){
@@ -6388,6 +6452,12 @@
             '<div class="field"><label>Preço (R$)</label><input type="number" min="0" step="0.01" data-cfield="price" data-index="'+i+'" value="'+c.price+'"></div>' +
             '<div class="field"><label>Estoque ('+escapeHtml(c.unit||"un")+')</label><input type="number" step="0.01" data-cfield="stock" data-index="'+i+'" value="'+(c.stock||0)+'" style="'+((Number(c.stock)||0)<=0?'border-color:var(--danger); color:var(--danger);':'')+'"></div>' +
           '</div>' +
+          '<div class="item-grid" style="grid-template-columns:1fr 1fr 1fr;">' +
+            '<div class="field"><label title="Avisa no Painel quando o estoque chegar a este valor">Mínimo</label><input type="number" min="0" step="0.01" data-cfield="minStock" data-index="'+i+'" value="'+(Number(c.minStock) > 0 ? c.minStock : "")+'" placeholder="0"></div>' +
+            '<div class="field"><label title="Metros de um rolo fechado">Metros/rolo</label><input type="number" min="0" step="0.01" data-cfield="rollLen" data-index="'+i+'" value="'+(Number(c.rollLen) > 0 ? c.rollLen : "")+'" placeholder="Ex.: 100"></div>' +
+            '<div class="field"><label title="Preço do rolo fechado; a proposta sugere o preço por metro a partir da metragem do rolo">Rolo (R$)</label><input type="number" min="0" step="0.01" data-cfield="rollPrice" data-index="'+i+'" value="'+(Number(c.rollPrice) > 0 ? c.rollPrice : "")+'" placeholder="Ex.: 285"></div>' +
+          '</div>' +
+          '<div class="hint cat-hint" data-cathint="'+i+'">'+catHintHtml(c)+'</div>' +
           '<button type="button" class="add-row-btn stock-add" data-index="'+i+'" style="align-self:flex-start;">+ entrada de estoque</button>' +
         '</div>'
       );
@@ -6412,6 +6482,171 @@
   function refreshCatMargin(idx){
     var c = state.cableCatalog[idx], el = document.querySelector('#catalog-cost-list [data-catmargin="'+idx+'"]');
     if(c && el) el.textContent = catMarginText(c);
+  }
+  // Reajuste percentual de preço e/ou custo; guarda os valores de antes (nada se perde) e permite desfazer
+  function applyPriceAdjust(pct, scopeDesc, what){
+    var before = [], mul = 1 + pct / 100, list = state.cableCatalog.filter(function(c){ return !scopeDesc || c.desc === scopeDesc; });
+    list.forEach(function(c){
+      var b = { id:c.id, price:c.price, cost:c.cost == null ? null : c.cost };
+      if(what !== "cost") c.price = r2((Number(c.price) || 0) * mul);
+      if(what !== "price" && c.cost != null && c.cost !== "") c.cost = r2(Number(c.cost) * mul);
+      before.push(b);
+    });
+    var entry = { id:genId(), at:todayISO(), kind:"reajuste", pct:pct, scope:scopeDesc || "todos", what:what, count:before.length, before:before };
+    state.priceLog.push(entry);
+    return entry;
+  }
+  function undoPriceAdjust(entry){
+    (entry.before || []).forEach(function(b){
+      var c = state.cableCatalog.find(function(x){ return x.id === b.id; });
+      if(c){ c.price = b.price; c.cost = b.cost; }
+    });
+    entry.undone = true;
+  }
+  function parsePctInput(s){ var n = Number(String(s).replace(",", ".").replace("%", "").trim()); return isFinite(n) ? n : NaN; }
+  function priceAdjustDialog(){
+    var descs = []; state.cableCatalog.forEach(function(c){ if(c.desc && descs.indexOf(c.desc) < 0) descs.push(c.desc); });
+    if(!state.cableCatalog.length){ toast("O catálogo está vazio"); return; }
+    openDialog({ title:"Reajustar preços do catálogo", intro:"Aplica um percentual ao preço de venda e/ou ao custo. Use número negativo para baixar. Propostas já emitidas e itens já lançados em rascunhos não mudam. Dá para desfazer logo depois e o reajuste fica registrado.", okLabel:"Aplicar reajuste",
+      fields:[
+        { id:"pct", label:"Percentual (%)", type:"text", required:true, placeholder:"Ex.: 5 para aumentar 5%, -3 para baixar 3%" },
+        { id:"what", label:"O que reajustar", type:"select", options:[["price","Preço de venda"],["cost","Custo de compra"],["both","Preço e custo"]], value:"price" },
+        { id:"scope", label:"Quais produtos", type:"select", options:[["","Todos os produtos"]].concat(descs.map(function(d){ return [d, d]; })), value:"" }
+      ],
+      onOk:function(v){
+        var pct = parsePctInput(v.pct);
+        if(!isFinite(pct) || pct === 0) return "Informe um percentual diferente de zero.";
+        if(pct < -90 || pct > 300) return "Percentual fora do limite razoável (de -90% a 300%).";
+        var e = applyPriceAdjust(pct, v.scope, v.what);
+        renderCatalogList(); renderCatalogPicker(); scheduleSave();
+        toastUndo("Reajuste de " + fmtNum(pct, 2) + "% aplicado a " + e.count + " produto(s)", function(){ undoPriceAdjust(e); renderCatalogList(); renderCatalogPicker(); scheduleSave(); toast("Reajuste desfeito"); });
+      }});
+    var dlg = document.querySelector("#dlg-root .dlg"), err = document.getElementById("dlg-err");
+    if(dlg && err){
+      var pv = document.createElement("div"); pv.className = "hint"; pv.id = "dlg-prev"; dlg.insertBefore(pv, err);
+      var upd = function(){
+        var pct = parsePctInput((document.getElementById("dlg-f-pct") || {}).value || ""), sc = document.getElementById("dlg-f-scope").value, wh = document.getElementById("dlg-f-what").value;
+        var list = state.cableCatalog.filter(function(c){ return !sc || c.desc === sc; });
+        if(!isFinite(pct) || pct === 0){ pv.textContent = list.length + " produto(s) seriam afetados."; return; }
+        var ex = list.slice(0, 3).map(function(c){
+          var np = r2((Number(c.price) || 0) * (1 + pct / 100)), nm = (c.desc || "produto") + (c.detail ? " " + c.detail : "");
+          return nm + ": " + (wh === "cost" ? "custo " + (c.cost == null ? "—" : fmtBRL(c.cost) + " → " + fmtBRL(r2(Number(c.cost) * (1 + pct / 100)))) : fmtBRL(c.price) + " → " + fmtBRL(np));
+        });
+        pv.textContent = list.length + " produto(s) afetados. Exemplos: " + ex.join(" · ");
+      };
+      ["dlg-f-pct", "dlg-f-scope", "dlg-f-what"].forEach(function(id){ var el = document.getElementById(id); if(el){ el.addEventListener("input", upd); el.addEventListener("change", upd); } });
+      upd();
+    }
+  }
+  // ----- CSV do catálogo (separador ";", decimal com vírgula, abre direto no Excel em português) -----
+  function csvEsc(s){ s = String(s == null ? "" : s); return /[";\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+  function numCsv(n){ return (n == null || n === "") ? "" : String(Number(n)).replace(".", ","); }
+  function exportCatalogCsv(){
+    if(!state.cableCatalog.length){ toast("O catálogo está vazio"); return; }
+    var rows = [["Produto","Cor","Unidade","Preço (R$)","Custo (R$)","Estoque","Estoque mínimo","Rolo (m)","Preço do rolo (R$)"]];
+    catalogSortedIndices().forEach(function(o){ var c = o.c; rows.push([c.desc, c.detail, c.unit, numCsv(c.price), numCsv(c.cost), numCsv(c.stock), numCsv(c.minStock > 0 ? c.minStock : ""), numCsv(c.rollLen > 0 ? c.rollLen : ""), numCsv(c.rollPrice > 0 ? c.rollPrice : "")]); });
+    var txt = "\ufeff" + rows.map(function(r){ return r.map(csvEsc).join(";"); }).join("\r\n");
+    downloadBlob(new Blob([txt], { type:"text/csv;charset=utf-8" }), "catalogo-cabos-" + todayISO() + ".csv");
+    toast("Catálogo exportado");
+  }
+  function parseCsvText(text){
+    text = String(text || "").replace(/^\ufeff/, "");
+    var first = text.split(/\r?\n/)[0] || "", delim = (first.split(";").length >= first.split(",").length) ? ";" : ",";
+    var rows = [], row = [], cur = "", q = false;
+    for(var i = 0; i < text.length; i++){
+      var ch = text[i];
+      if(q){ if(ch === '"'){ if(text[i + 1] === '"'){ cur += '"'; i++; } else q = false; } else cur += ch; }
+      else if(ch === '"') q = true;
+      else if(ch === delim){ row.push(cur); cur = ""; }
+      else if(ch === "\n" || ch === "\r"){ if(ch === "\r" && text[i + 1] === "\n") i++; row.push(cur); cur = ""; if(row.some(function(x){ return String(x).trim() !== ""; })) rows.push(row); row = []; }
+      else cur += ch;
+    }
+    row.push(cur); if(row.some(function(x){ return String(x).trim() !== ""; })) rows.push(row);
+    return rows;
+  }
+  function parseNumBR(s){
+    s = String(s == null ? "" : s).replace(/R\$|\s/g, "");
+    if(s === "") return null;
+    if(s.indexOf(",") >= 0) s = s.replace(/\./g, "").replace(",", ".");
+    var n = Number(s);
+    return isFinite(n) && n >= 0 ? n : NaN;
+  }
+  function parseCatalogCsv(text){
+    var rows = parseCsvText(text), out = { rows:[], skipped:0, problems:[] };
+    if(rows.length < 2){ out.problems.push("A planilha não tem linhas de produtos."); return out; }
+    var map = {}, H = rows[0].map(function(x){ return normText(x); });
+    H.forEach(function(t, i){
+      if(/^produto|^descri/.test(t)) map.desc = i;
+      else if(/^cor|^especifica/.test(t)) map.detail = i;
+      else if(/^unid/.test(t)) map.unit = i;
+      else if(/^preco do rolo|^preco rolo/.test(t)) map.rollPrice = i;
+      else if(/^preco/.test(t)) map.price = i;
+      else if(/^custo/.test(t)) map.cost = i;
+      else if(/^estoque min/.test(t)) map.minStock = i;
+      else if(/^estoque/.test(t)) map.stock = i;
+      else if(/^rolo/.test(t)) map.rollLen = i;
+    });
+    if(map.desc == null){ out.problems.push('Não achei a coluna "Produto" na primeira linha.'); return out; }
+    rows.slice(1).forEach(function(r, ri){
+      var g = function(k){ return map[k] == null ? "" : String(r[map[k]] == null ? "" : r[map[k]]).trim(); };
+      if(!g("desc")){ out.skipped++; return; }
+      var rec = { desc:g("desc"), detail:g("detail"), unit:g("unit") }, bad = null;
+      ["price","cost","stock","minStock","rollLen","rollPrice"].forEach(function(k){
+        if(map[k] == null) return;
+        var n = parseNumBR(g(k));
+        if(n !== null && isNaN(n)) bad = k; else if(n !== null) rec[k] = n;
+      });
+      if(bad){ out.skipped++; out.problems.push("Linha " + (ri + 2) + ": valor inválido em " + bad); return; }
+      out.rows.push(rec);
+    });
+    return out;
+  }
+  function catKey(c){ return normText(c.desc) + "|" + normText(c.detail); }
+  function applyCatalogImport(parsed, replaceStock){
+    var idx = {}, before = [], added = 0, updated = 0;
+    state.cableCatalog.forEach(function(c){ idx[catKey(c)] = c; });
+    parsed.rows.forEach(function(r){
+      var c = idx[catKey(r)];
+      if(c){
+        before.push({ id:c.id, price:c.price, cost:c.cost == null ? null : c.cost, stock:c.stock, minStock:c.minStock, rollLen:c.rollLen, rollPrice:c.rollPrice });
+        ["price","cost","minStock","rollLen","rollPrice"].forEach(function(k){ if(r[k] != null) c[k] = r[k]; });
+        if(replaceStock && r.stock != null) c.stock = r.stock;
+        if(r.unit) c.unit = r.unit;
+        updated++;
+      } else {
+        var e = { id:genId(), desc:r.desc, detail:r.detail || "", unit:r.unit || "m", price:r.price || 0, stock:r.stock || 0 };
+        ["cost","minStock","rollLen","rollPrice"].forEach(function(k){ if(r[k] != null) e[k] = r[k]; });
+        state.cableCatalog.push(e); assignCatalogAutoPos(e); idx[catKey(e)] = e; added++;
+        if(e.desc && state.productTemplates.indexOf(e.desc) < 0) state.productTemplates.push(e.desc);
+      }
+    });
+    state.priceLog.push({ id:genId(), at:todayISO(), kind:"importação", count:updated + added, added:added, updated:updated, replaceStock:!!replaceStock, before:before });
+    return { added:added, updated:updated };
+  }
+  function importCatalogFile(file){
+    var rd = new FileReader();
+    rd.onload = function(){
+      var parsed = parseCatalogCsv(String(rd.result || ""));
+      if(!parsed.rows.length){ toast(parsed.problems[0] || "Nada para importar nessa planilha"); return; }
+      var idx = {}; state.cableCatalog.forEach(function(c){ idx[catKey(c)] = 1; });
+      var nNew = parsed.rows.filter(function(r){ return !idx[catKey(r)]; }).length, nUpd = parsed.rows.length - nNew;
+      openDialog({ title:"Importar catálogo (CSV)", intro:nNew + " produto(s) novo(s) e " + nUpd + " para atualizar" + (parsed.skipped ? "; " + parsed.skipped + " linha(s) ignorada(s)" : "") + ". Nada é apagado: produtos que não estão na planilha continuam como estão. Preço, custo, mínimo e rolo dos que já existem são atualizados.", okLabel:"Importar",
+        fields:[{ id:"stock", label:"Estoque dos produtos que já existem", type:"select", options:[["keep","Manter o estoque atual (recomendado)"],["replace","Substituir pelo estoque da planilha"]], value:"keep" }],
+        onOk:function(v){
+          var r = applyCatalogImport(parsed, v.stock === "replace");
+          renderCatalogList(); renderCatalogPicker(); scheduleSave();
+          toast("Importação concluída: " + r.added + " novo(s), " + r.updated + " atualizado(s)");
+        }});
+      if(parsed.problems.length){ var er = document.createElement("div"); er.className = "hint"; er.textContent = "Atenção: " + parsed.problems.slice(0, 4).join(" · "); var dlg = document.querySelector("#dlg-root .dlg"), e0 = document.getElementById("dlg-err"); if(dlg && e0) dlg.insertBefore(er, e0); }
+    };
+    rd.readAsText(file, "utf-8");
+  }
+  function attachCatalogTools(){
+    document.getElementById("btn-cat-adjust").addEventListener("click", priceAdjustDialog);
+    document.getElementById("btn-cat-export").addEventListener("click", exportCatalogCsv);
+    var fi = document.getElementById("cat-import-file");
+    document.getElementById("btn-cat-import").addEventListener("click", function(){ fi.value = ""; fi.click(); });
+    fi.addEventListener("change", function(){ if(fi.files && fi.files[0]) importCatalogFile(fi.files[0]); });
   }
   function attachCatalogCosts(){
     var box = document.getElementById("catalog-cost-list");
@@ -6439,8 +6674,9 @@
       var idx = parseInt(e.target.getAttribute("data-index"), 10);
       var c = state.cableCatalog[idx];
       if(!c) return;
-      c[field] = (field==="price"||field==="stock") ? nonNeg(e.target.value) : (field==="cost" ? (e.target.value === "" ? null : nonNeg(e.target.value)) : e.target.value);
+      c[field] = (field==="price"||field==="stock"||field==="minStock"||field==="rollLen"||field==="rollPrice") ? nonNeg(e.target.value) : (field==="cost" ? (e.target.value === "" ? null : nonNeg(e.target.value)) : e.target.value);
       if(field==="price") refreshCatMargin(idx);
+      if(field==="stock" || field==="minStock"){ var hEl = document.querySelector('[data-cathint="'+idx+'"]'); if(hEl) hEl.innerHTML = catHintHtml(c); }
       if(field==="stock"){
         var low = (Number(c.stock)||0) <= 0;
         e.target.style.borderColor = low ? "var(--danger)" : "";
@@ -6451,6 +6687,11 @@
     });
     container.addEventListener("focusout", function(e){
       var field = e.target.getAttribute("data-cfield");
+      if(field==="minStock" || field==="rollLen" || field==="rollPrice"){
+        var cM = state.cableCatalog[parseInt(e.target.getAttribute("data-index"), 10)];
+        if(cM) e.target.value = Number(cM[field]) > 0 ? cM[field] : "";
+        return;
+      }
       if(field==="price" || field==="stock" || field==="cost"){
         var idxNum = parseInt(e.target.getAttribute("data-index"), 10);
         var cNum = state.cableCatalog[idxNum];
@@ -6540,6 +6781,11 @@
         scheduleSave();
         toast("Estoque atualizado: +"+fmtNum(qty,2)+" "+(c2.unit||"un"));
       }
+    });
+    document.getElementById("btn-add-freight").addEventListener("click", function(){
+      draft().items.push({ desc:"Frete / entrega", detail:"", unit:"un", qty:1, price:0, nostock:true });
+      renderItemsList(); scheduleSave(); renderPreview();
+      var last = document.querySelector('#items-list .item-card:last-child [data-field="price"]'); if(last) last.focus();
     });
     document.getElementById("btn-add-catalog").addEventListener("click", function(){
       var entry = { id:genId(), desc:"", detail:"", unit:"m", price:0, stock:0 };
@@ -6778,6 +7024,7 @@
     var unmatched = [], ambiguous = [];
     function apply(items, sign){
       items.forEach(function(it){
+        if(it.nostock) return;
         var r = findCatalogEntryForItem(it);
         if(!r.entry){ (r.reason==="ambiguous" ? ambiguous : unmatched).push(itemLabel(it)); return; }
         if(sign > 0) it.catalogId = r.entry.id;
@@ -7539,6 +7786,7 @@
   function sellEntry(h){
     var negativeCount = 0, unmatched = [], ambiguous = [];
     (h.mode === "cabos" ? h.draft.items : []).forEach(function(it){
+      if(it.nostock) return;
       var r = findCatalogEntryForItem(it);
       if(!r.entry){ (r.reason==="ambiguous" ? ambiguous : unmatched).push(itemLabel(it)); return; }
       it.catalogId = r.entry.id;
@@ -7566,6 +7814,7 @@
     if(!confirm('Desfazer a venda da proposta '+h.number+(h.mode==="cabos" ? '? A quantidade volta para o estoque dos itens que casarem com o catálogo.' : '?'))) return;
     var unmatched = [], ambiguous = [];
     (h.mode === "cabos" ? h.draft.items : []).forEach(function(it){
+      if(it.nostock) return;
       var r = findCatalogEntryForItem(it);
       if(!r.entry){ (r.reason==="ambiguous" ? ambiguous : unmatched).push(itemLabel(it)); return; }
       it.catalogId = r.entry.id;
@@ -8056,7 +8305,7 @@
     });
     dr.items.forEach(function(it){
       n++;
-      var qty = Number(it.qty)||0, lt = qty*(Number(it.price)||0);
+      var qty = Number(it.qty)||0, lt = lineTotal(it);
       var desc = (stripEndPunct(it.desc) || "—") + (it.detail ? " ("+it.detail+")" : "");
       if(qty !== 1 && lt > 0) desc += " — "+fmtNum(qty, qty % 1 === 0 ? 0 : 2)+" "+it.unit+" × "+fmtBRL(it.price);
       // Com valor global, o item sem preço próprio (a ART, por exemplo, em qualquer posição) já está no valor global:
@@ -8243,13 +8492,13 @@
     var logoHtml = state.company.logo ? '<img class="sheet-logo" src="'+escapeHtml(state.company.logo)+'" alt="">' : "";
 
     var itemsRows = dr.items.map(function(it){
-      var lineTotal = (Number(it.qty)||0)*(Number(it.price)||0);
+      var lt = lineTotal(it), dsc = Number(it.disc) || 0;
       return (
         '<tr>' +
-          '<td>'+escapeHtml(it.desc||"—")+(it.detail? ' <span class="item-detail">('+escapeHtml(it.detail)+')</span>':'')+'</td>' +
+          '<td>'+escapeHtml(it.desc||"—")+(it.detail? ' <span class="item-detail">('+escapeHtml(it.detail)+')</span>':'')+(dsc > 0 ? ' <span class="item-detail">— desconto de '+fmtNum(dsc, 2)+'%</span>' : '')+'</td>' +
           '<td class="num">'+fmtNum(it.qty, it.unit==="m"?0:2)+' '+escapeHtml(it.unit)+'</td>' +
           '<td class="num">'+fmtBRL(it.price)+'</td>' +
-          '<td class="num">'+fmtBRL(lineTotal)+'</td>' +
+          '<td class="num">'+fmtBRL(lt)+'</td>' +
         '</tr>'
       );
     }).join("");
@@ -9189,9 +9438,9 @@
     itemsHeaderRedraw = drawItemsHeader;
 
     dr.items.forEach(function(it){
-      var lineTotal = (Number(it.qty)||0)*(Number(it.price)||0);
+      var lt = lineTotal(it);
       setFontFor(false,12.5,false);
-      var fullDesc = (it.desc||"—") + (it.detail ? " ("+it.detail+")" : "");
+      var fullDesc = (it.desc||"—") + (it.detail ? " ("+it.detail+")" : "") + ((Number(it.disc) || 0) > 0 ? " — desconto de " + fmtNum(Number(it.disc), 2) + "%" : "");
       var descLines = wrapText(ctx, fullDesc, colDesc-10);
       var dyRel = 11 + descLines.length*15;
       var rowHeight = Math.max(dyRel, 17) + 18;
@@ -9200,7 +9449,7 @@
       descLines.forEach(function(l){ text({ x:xDesc, y:dy, text:l, size:12.5, color:CV_INK }); dy += 15; });
       text({ x:xQty+colQty, y:rowTop+11, text:fmtNum(it.qty, it.unit==="m"?0:2)+" "+it.unit, size:12, mono:true, color:CV_INK, align:"right" });
       text({ x:xPrice+colPrice, y:rowTop+11, text:fmtBRL(it.price), size:12, mono:true, color:CV_INK, align:"right" });
-      text({ x:xTotal+colTotal, y:rowTop+11, text:fmtBRL(lineTotal), size:12, mono:true, color:CV_INK, align:"right" });
+      text({ x:xTotal+colTotal, y:rowTop+11, text:fmtBRL(lt), size:12, mono:true, color:CV_INK, align:"right" });
       y = Math.max(dy, rowTop+17) + 8;
       line(ML,y,LW-MR,y,1,CV_LINE);
       y += 10;
@@ -10227,6 +10476,7 @@
     attachLogoHandlers();
     attachCatalogDelegation();
     attachCatalogCosts();
+    attachCatalogTools();
     attachCatalogPickerHandler();
     attachHistoryDelegation();
     attachFolderHandlers();
