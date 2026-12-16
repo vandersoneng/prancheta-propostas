@@ -9329,12 +9329,13 @@
 
       // dados do cliente, compactos
       var c = dr.client;
-      var contactBits = [nz(c.contact), nz(c.phone), nz(c.email)].filter(Boolean);
+      var phoneBits = [nz(c.phone), nz(c.email)].filter(Boolean);
       {
         var rows = [];
         rows.push({ k:"Cliente", name:nz(c.name)||"—", rest: formatDoc(c.doc) ? "   ·   "+formatDoc(c.doc) : "" });
         if(nz(c.address)) rows.push({ k:"Endereço", rest:nz(c.address) });
-        if(contactBits.length) rows.push({ k:"A/C", rest:contactBits.join("   ·   ") });
+        if(nz(c.contact)) rows.push({ k:"A/C", rest:nz(c.contact) });          // A/C = a quem a proposta é dirigida (nome), nunca telefone
+        if(phoneBits.length) rows.push({ k:"Contato", rest:phoneBits.join("   ·   ") });
         var valX = ML+12+62, valW = CW-12-62-12, prepared = [], boxH = 14;
         // Nome em negrito quebra em linhas (nome longo de condomínio/associação); o CNPJ vai na última linha do nome
         // se couber, senão numa linha própria. A altura da caixa usa exatamente as linhas que serão desenhadas.
